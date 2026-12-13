@@ -59,11 +59,12 @@ public class SalesChannelTests
         channel.LastErrorCode.ShouldBe("channel.unauthorized");
         channel.FailingSince.ShouldBe(Now);
 
-        channel.ReplaceCredentials("new-enc-credentials");
+        channel.ReplaceCredentials("new-enc-credentials", "new-enc-webhook-secret");
         channel.Status.ShouldBe(SalesChannelStatus.Connected);
         channel.LastErrorCode.ShouldBeNull();
         channel.FailingSince.ShouldBeNull();
         channel.EncryptedCredentials.ShouldBe("new-enc-credentials");
+        channel.EncryptedWebhookSecret.ShouldBe("new-enc-webhook-secret");
     }
 
     [Fact]

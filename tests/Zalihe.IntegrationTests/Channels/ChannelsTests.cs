@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
@@ -182,6 +183,38 @@ public class ChannelsTests(ZaliheApiFactory factory)
         fixedChannel.GetProperty("lastErrorCode").ValueKind.ShouldBe(JsonValueKind.Null);
         factory.Shop.Requests.Select(r => Encoding.UTF8.GetString(Convert.FromBase64String(r.Headers.Authorization!.Parameter!)))
             .ShouldAllBe(credentials => credentials == "ck_new1234567890:cs_new1234567890");
+    }
+
+    [Fact]
+    public async Task ReplaceCredentials_StoredSecretsUnreadable_SavesNewKeysAndNewWebhookSecret()
+    {
+        // Arrange: the key ring that encrypted the stored values is gone (e.g. moved to another machine)
+        var client = await factory.CreateSignedInClientAsync();
+        ShopAnswers(HttpStatusCode.OK);
+        var id = (await (await client.PostAsJsonAsync("/api/channels/woocommerce", Connect())).Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("id").GetGuid();
+        var unreadable = new EphemeralDataProtectionProvider().CreateProtector("lost").Protect("old");
+        using (var scope = factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<AppDbContext>().SalesChannels.IgnoreQueryFilters()
+                .Where(c => c.Id == id)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(c => c.EncryptedCredentials, unreadable)
+                    .SetProperty(c => c.EncryptedWebhookSecret, unreadable));
+        }
+
+        ShopAnswers(HttpStatusCode.OK);
+
+        // Act
+        var response = await client.PutAsJsonAsync($"/api/channels/{id}/credentials",
+            new { consumerKey = "ck_new1234567890", consumerSecret = "cs_new1234567890" });
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString().ShouldBe("connected");
+        var (_, secret) = await StoredChannelAsync(id);
+        SentWebhooks(HttpMethod.Post).ShouldNotBeEmpty();
+        SentWebhooks(HttpMethod.Post).ShouldAllBe(w => w.GetProperty("secret").GetString() == secret);
     }
 
     private async Task<(Guid Id, string Secret)> StoredChannelAsync(Guid id)

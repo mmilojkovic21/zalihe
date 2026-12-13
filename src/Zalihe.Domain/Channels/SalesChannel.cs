@@ -84,10 +84,16 @@ public class SalesChannel : ITenantOwned
         EncryptedWebhookSecret = null!;
     }
 
-    public void ReplaceCredentials(string encryptedCredentials)
+    /// <summary>
+    /// Stores new keys together with a new webhook secret, so a channel whose stored values can no
+    /// longer be decrypted (lost key ring) is recovered by entering new keys.
+    /// </summary>
+    public void ReplaceCredentials(string encryptedCredentials, string encryptedWebhookSecret)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(encryptedCredentials);
+        ArgumentException.ThrowIfNullOrWhiteSpace(encryptedWebhookSecret);
         EncryptedCredentials = encryptedCredentials;
+        EncryptedWebhookSecret = encryptedWebhookSecret;
         MarkConnected();
     }
 

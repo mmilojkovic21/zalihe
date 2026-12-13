@@ -186,12 +186,13 @@ public class ChannelService(
         }
 
         // Created before the shop is called, because the webhooks point to the channel's ID; saved only if the shop accepts.
+        var webhookSecret = NewWebhookSecret();
         var channel = new SalesChannel(tenant.TenantId, SalesChannelType.WooCommerce, url,
             protector.Protect(JsonSerializer.Serialize(credentials)),
-            protector.Protect(NewWebhookSecret()),
+            protector.Protect(webhookSecret),
             timeProvider.GetUtcNow());
 
-        if (await SetUpShopAsync(channel, credentials, ct) is { } error)
+        if (await SetUpShopAsync(channel, credentials, webhookSecret, ct) is { } error)
         {
             return ChannelResult.Failed(error);
         }
@@ -212,7 +213,7 @@ public class ChannelService(
         }
 
         var credentials = JsonSerializer.Deserialize<WooCommerceCredentials>(protector.Unprotect(channel.EncryptedCredentials))!;
-        if (await SetUpShopAsync(channel, credentials, ct) is { } error) channel.MarkFailed(error, timeProvider.GetUtcNow());
+        if (await SetUpShopAsync(channel, credentials, protector.Unprotect(channel.EncryptedWebhookSecret), ct) is { } error) channel.MarkFailed(error, timeProvider.GetUtcNow());
         else channel.MarkConnected();
 
         await db.SaveChangesAsync(ct);
@@ -233,12 +234,15 @@ public class ChannelService(
             return ChannelResult.Failed("channel.keys_invalid", "consumerKey");
         }
 
-        if (await SetUpShopAsync(channel, credentials, ct) is { } error)
+        // A new webhook secret too: the stored one may be unreadable (lost key ring), and the shop's
+        // existing webhooks get the new one when they are updated.
+        var webhookSecret = NewWebhookSecret();
+        if (await SetUpShopAsync(channel, credentials, webhookSecret, ct) is { } error)
         {
             return ChannelResult.Failed(error);
         }
 
-        channel.ReplaceCredentials(protector.Protect(JsonSerializer.Serialize(credentials)));
+        channel.ReplaceCredentials(protector.Protect(JsonSerializer.Serialize(credentials)), protector.Protect(webhookSecret));
         await db.SaveChangesAsync(ct);
         return new ChannelResult(ToDto(channel), []);
     }
@@ -258,14 +262,14 @@ public class ChannelService(
     /// Checks the credentials, then makes sure the shop sends its orders here. Returns the shop's
     /// error code, or null when both worked. Read-only keys pass the check but can't create webhooks.
     /// </summary>
-    private async Task<string?> SetUpShopAsync(SalesChannel channel, WooCommerceCredentials credentials, CancellationToken ct)
+    private async Task<string?> SetUpShopAsync(SalesChannel channel, WooCommerceCredentials credentials, string webhookSecret,
+        CancellationToken ct)
     {
         try
         {
             var shop = channels.Create(channel.Type, channel.BaseUrl, credentials);
             await shop.CheckConnectionAsync(ct);
-            await shop.EnsureWebhooksAsync(webhooks.WooCommerceDeliveryUrl(channel.Id),
-                protector.Unprotect(channel.EncryptedWebhookSecret), ct);
+            await shop.EnsureWebhooksAsync(webhooks.WooCommerceDeliveryUrl(channel.Id), webhookSecret, ct);
             return null;
         }
         catch (SalesChannelException e)
