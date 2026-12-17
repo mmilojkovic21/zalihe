@@ -135,17 +135,21 @@ public class AuthController(
         return NoContent();
     }
 
-    /// <summary>Returns the signed-in user and issues the antiforgery token (XSRF-TOKEN cookie).</summary>
-    [Authorize]
+    /// <summary>
+    /// Returns the signed-in user and issues the antiforgery token (XSRF-TOKEN cookie), or 204 when nobody
+    /// is signed in. Not being signed in is an answer here, not an error: the login and registration pages
+    /// ask too, and a 401 would show up as a failed request in the browser console.
+    /// </summary>
+    [AllowAnonymous]
     [HttpGet("me", Name = "GetCurrentUser")]
     [ProducesResponseType<CurrentUserResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<ActionResult<CurrentUserResponse>> Me(CancellationToken ct)
     {
-        var user = await userManager.GetUserAsync(User);
+        var user = User.Identity?.IsAuthenticated == true ? await userManager.GetUserAsync(User) : null;
         if (user is null)
         {
-            return Unauthorized();
+            return NoContent();
         }
 
         var tenant = await accountService.GetTenantAsync(user.TenantId, ct);

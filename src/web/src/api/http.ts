@@ -47,7 +47,8 @@ export async function customFetch<T>(url: string, options: RequestInit = {}): Pr
   }
 
   if (response.status === 204) {
-    return undefined as T
+    // null, not undefined: TanStack Query refuses undefined as a query's data (e.g. "me" when signed out).
+    return null as T
   }
   const contentType = response.headers.get('content-type') ?? ''
   return (contentType.includes('json') ? await response.json() : await response.text()) as T

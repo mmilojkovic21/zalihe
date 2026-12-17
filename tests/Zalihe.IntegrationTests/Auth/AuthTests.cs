@@ -163,13 +163,43 @@ public class AuthTests(ZaliheApiFactory factory)
     }
 
     [Fact]
-    public async Task Me_Anonymous_Returns401ProblemInsteadOfRedirect()
+    public async Task Me_Anonymous_Returns204WithoutBodyOrAntiforgeryToken()
+    {
+        // Arrange: the login and registration pages ask who is signed in; a 401 was logged as a failed request.
+        var client = factory.CreateClient(new() { AllowAutoRedirect = false });
+
+        // Act
+        var response = await client.GetAsync("/api/auth/me");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await response.Content.ReadAsStringAsync()).ShouldBeEmpty();
+        response.Headers.Contains("Set-Cookie").ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Me_CookieOfDeletedSession_Returns204()
+    {
+        // Arrange: a sign-in cookie the server no longer accepts counts as not signed in.
+        var client = factory.CreateClient(new() { HandleCookies = false });
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+        request.Headers.Add("Cookie", "zalihe.auth=not-a-valid-ticket");
+
+        // Act
+        var response = await client.SendAsync(request);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task ProtectedEndpoint_Anonymous_Returns401ProblemInsteadOfRedirect()
     {
         // Arrange
         var client = factory.CreateClient(new() { AllowAutoRedirect = false });
 
         // Act
-        var response = await client.GetAsync("/api/auth/me");
+        var response = await client.GetAsync("/api/items");
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
@@ -207,6 +237,6 @@ public class AuthTests(ZaliheApiFactory factory)
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        (await client.GetAsync("/api/auth/me")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await client.GetAsync("/api/auth/me")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 }

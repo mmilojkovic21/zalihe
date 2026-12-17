@@ -9,7 +9,7 @@ const routes = [{ path: '/privacy', element: <PrivacyPage /> }]
 describe('PrivacyPage', () => {
   it('Render_NotSignedIn_ShowsThePolicyWithItsContact', async () => {
     // Arrange
-    mockApi({ 'GET /api/auth/me': { status: 401, body: {} } })
+    mockApi({ 'GET /api/auth/me': { status: 204 } })
 
     // Act
     await renderRoutes(routes, '/privacy')

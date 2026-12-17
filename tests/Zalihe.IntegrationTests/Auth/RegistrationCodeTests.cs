@@ -65,7 +65,7 @@ public class RegistrationCodeTests(ZaliheApiFactory factory)
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        me.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        me.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         login.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         var sent = factory.Emails.CodesTo(email).ShouldHaveSingleItem();
         sent.Subject.ShouldBe($"{factory.Emails.LatestCode(email)} is your Lagerko code");
