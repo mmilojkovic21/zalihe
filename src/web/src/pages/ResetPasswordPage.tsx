@@ -1,10 +1,11 @@
-import { Button, PasswordInput, Stack, Text, Title } from '@mantine/core'
+import { Button, Stack, Text, Title } from '@mantine/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { type SubmitEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, fieldErrorMessages, formErrorMessage } from '../api/errors'
 import { useResetPassword } from '../api/generated/auth/auth'
+import { PasswordInput } from '../components/PasswordInput'
 
 const RESET_INVALID = 'auth.reset_invalid'
 

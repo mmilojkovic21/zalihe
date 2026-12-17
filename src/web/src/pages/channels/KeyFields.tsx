@@ -1,5 +1,6 @@
-import { PasswordInput, TextInput } from '@mantine/core'
+import { TextInput } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
+import { PasswordInput } from '../../components/PasswordInput'
 import type { Keys } from './keys'
 
 const monospace = { input: { fontFamily: 'var(--mantine-font-family-monospace)' } }
@@ -33,6 +34,7 @@ export function KeyFields({
       />
       <PasswordInput
         label={t('channels.form.consumerSecret')}
+        toggleLabel={t('channels.form.showSecret')}
         withAsterisk
         placeholder="cs_…"
         autoComplete="off"

@@ -1,10 +1,11 @@
-import { Anchor, Button, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Anchor, Button, Stack, Text, TextInput, Title } from '@mantine/core'
 import { type ChangeEvent, type SubmitEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { fieldErrorMessages, formErrorMessage } from '../api/errors'
 import { useRegister } from '../api/generated/auth/auth'
 import type { RegisterRequest } from '../api/generated/model'
+import { PasswordInput } from '../components/PasswordInput'
 import type { VerifyEmailState } from './VerifyEmailPage'
 
 type Fields = Omit<RegisterRequest, 'language'>

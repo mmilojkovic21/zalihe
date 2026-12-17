@@ -1,10 +1,11 @@
-import { Anchor, Button, Checkbox, Group, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Anchor, Button, Checkbox, Group, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { type SubmitEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { fieldErrorMessages, formErrorMessage } from '../api/errors'
 import { getGetCurrentUserQueryKey, useLogin } from '../api/generated/auth/auth'
+import { PasswordInput } from '../components/PasswordInput'
 
 export function LoginPage() {
   const { t } = useTranslation()

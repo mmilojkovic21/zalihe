@@ -7,6 +7,7 @@
     },
     "language": "Language",
     "loading": "Loading…",
+    "showPassword": "Show password",
     "nav": {
       "main": "Main navigation",
       "home": "Home",
@@ -605,7 +606,8 @@
       "baseUrl": "Shop address",
       "baseUrlHint": "Website address, e.g. myshop.com. Must be https.",
       "consumerKey": "Consumer key",
-      "consumerSecret": "Consumer secret"
+      "consumerSecret": "Consumer secret",
+      "showSecret": "Show secret key"
     },
     "connect": {
       "title": "Connect a WooCommerce shop",

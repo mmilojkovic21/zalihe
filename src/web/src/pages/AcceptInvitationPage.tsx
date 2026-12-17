@@ -1,10 +1,11 @@
-import { Button, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Button, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { type SubmitEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { fieldErrorMessages, formErrorMessage } from '../api/errors'
 import { useAcceptInvitation, useGetInvitation } from '../api/generated/invitations/invitations'
+import { PasswordInput } from '../components/PasswordInput'
 import { PageLoader } from '../components/loaders'
 import { useLoadingDisplay } from '../lib/useLoadingDisplay'
 

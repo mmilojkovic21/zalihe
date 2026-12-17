@@ -7,6 +7,7 @@
     },
     "language": "Jezik",
     "loading": "Učitavanje…",
+    "showPassword": "Prikaži lozinku",
     "nav": {
       "main": "Glavna navigacija",
       "home": "Početna",
@@ -605,7 +606,8 @@
       "baseUrl": "Adresa prodavnice",
       "baseUrlHint": "Adresa sajta, npr. mojaprodavnica.rs. Mora biti https.",
       "consumerKey": "Consumer key",
-      "consumerSecret": "Consumer secret"
+      "consumerSecret": "Consumer secret",
+      "showSecret": "Prikaži tajni ključ"
     },
     "connect": {
       "title": "Poveži WooCommerce prodavnicu",
