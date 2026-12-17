@@ -45,6 +45,26 @@ import type { ErrorType , BodyType } from '../../http';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -92,9 +112,10 @@ export const listItems = async (params?: ListItemsParams, options?: Parameters<t
 
 
 export const getListItemsQueryKey = (params?: ListItemsParams,) => {
-    return [
+    const queryKey = [
     `/api/items`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listItems>>, ErrorType<ApiProblemDetails | ProblemDetails>>;
     }
 
 
@@ -113,7 +134,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listItems>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listItems>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItems>>, TError> }
 }
 
 export type ListItemsQueryResult = NonNullable<Awaited<ReturnType<typeof listItems>>>
@@ -129,7 +150,7 @@ export function useListItems<TData = Awaited<ReturnType<typeof listItems>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItems>>, TError> }
 export function useListItems<TData = Awaited<ReturnType<typeof listItems>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  params?: ListItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listItems>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -139,20 +160,19 @@ export function useListItems<TData = Awaited<ReturnType<typeof listItems>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItems>>, TError> }
 export function useListItems<TData = Awaited<ReturnType<typeof listItems>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  params?: ListItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listItems>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItems>>, TError> }
 export function useListItems<TData = Awaited<ReturnType<typeof listItems>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  params?: ListItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listItems>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItems>>, TError> } {
 
   const queryOptions = getListItemsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItems>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -172,25 +192,11 @@ export const getCreateItemUrl = () => {
 
 export const createItem = async (itemRequest: ItemRequest, options?: Parameters<typeof customFetch>[1]): Promise<ItemDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<ItemDto>(getCreateItemUrl(),
+  return customFetch<ItemDto>(getCreateItemUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(itemRequest)
   }
 );}
@@ -267,9 +273,10 @@ export const getItem = async (id: string, options?: Parameters<typeof customFetc
 
 
 export const getGetItemQueryKey = (id: string,) => {
-    return [
+    const queryKey = [
     `/api/items/${id}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getItem>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -288,7 +295,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItem>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItem>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItem>>, TError> }
 }
 
 export type GetItemQueryResult = NonNullable<Awaited<ReturnType<typeof getItem>>>
@@ -304,7 +311,7 @@ export function useGetItem<TData = Awaited<ReturnType<typeof getItem>>, TError =
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItem>>, TError> }
 export function useGetItem<TData = Awaited<ReturnType<typeof getItem>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItem>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -314,20 +321,19 @@ export function useGetItem<TData = Awaited<ReturnType<typeof getItem>>, TError =
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItem>>, TError> }
 export function useGetItem<TData = Awaited<ReturnType<typeof getItem>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItem>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItem>>, TError> }
 export function useGetItem<TData = Awaited<ReturnType<typeof getItem>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItem>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItem>>, TError> } {
 
   const queryOptions = getGetItemQueryOptions(id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItem>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -348,25 +354,11 @@ export const getUpdateItemUrl = (id: string,) => {
 export const updateItem = async (id: string,
     itemRequest: ItemRequest, options?: Parameters<typeof customFetch>[1]): Promise<ItemDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<ItemDto>(getUpdateItemUrl(id),
+  return customFetch<ItemDto>(getUpdateItemUrl(id),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(itemRequest)
   }
 );}
@@ -453,9 +445,10 @@ export const getItemHistory = async (id: string,
 
 export const getGetItemHistoryQueryKey = (id: string,
     params?: GetItemHistoryParams,) => {
-    return [
+    const queryKey = [
     `/api/items/${id}/history`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getItemHistory>>, ErrorType<ApiProblemDetails | ProblemDetails>>;
     }
 
 
@@ -475,7 +468,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItemHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItemHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemHistory>>, TError> }
 }
 
 export type GetItemHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getItemHistory>>>
@@ -492,7 +485,7 @@ export function useGetItemHistory<TData = Awaited<ReturnType<typeof getItemHisto
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemHistory>>, TError> }
 export function useGetItemHistory<TData = Awaited<ReturnType<typeof getItemHistory>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  id: string,
     params?: GetItemHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemHistory>>, TError, TData>> & Pick<
@@ -503,22 +496,21 @@ export function useGetItemHistory<TData = Awaited<ReturnType<typeof getItemHisto
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemHistory>>, TError> }
 export function useGetItemHistory<TData = Awaited<ReturnType<typeof getItemHistory>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  id: string,
     params?: GetItemHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemHistory>>, TError> }
 export function useGetItemHistory<TData = Awaited<ReturnType<typeof getItemHistory>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  id: string,
     params?: GetItemHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemHistory>>, TError> } {
 
   const queryOptions = getGetItemHistoryQueryOptions(id,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -562,9 +554,10 @@ export const getItemStockHistory = async (id: string,
 
 export const getGetItemStockHistoryQueryKey = (id: string,
     params?: GetItemStockHistoryParams,) => {
-    return [
+    const queryKey = [
     `/api/items/${id}/stock-history`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getItemStockHistory>>, ErrorType<ApiProblemDetails | ProblemDetails>>;
     }
 
 
@@ -584,7 +577,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItemStockHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItemStockHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemStockHistory>>, TError> }
 }
 
 export type GetItemStockHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getItemStockHistory>>>
@@ -601,7 +594,7 @@ export function useGetItemStockHistory<TData = Awaited<ReturnType<typeof getItem
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemStockHistory>>, TError> }
 export function useGetItemStockHistory<TData = Awaited<ReturnType<typeof getItemStockHistory>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  id: string,
     params?: GetItemStockHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemStockHistory>>, TError, TData>> & Pick<
@@ -612,22 +605,21 @@ export function useGetItemStockHistory<TData = Awaited<ReturnType<typeof getItem
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemStockHistory>>, TError> }
 export function useGetItemStockHistory<TData = Awaited<ReturnType<typeof getItemStockHistory>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  id: string,
     params?: GetItemStockHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemStockHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemStockHistory>>, TError> }
 export function useGetItemStockHistory<TData = Awaited<ReturnType<typeof getItemStockHistory>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  id: string,
     params?: GetItemStockHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemStockHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemStockHistory>>, TError> } {
 
   const queryOptions = getGetItemStockHistoryQueryOptions(id,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemStockHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -661,9 +653,10 @@ export const getItemShopStock = async (id: string, options?: Parameters<typeof c
 
 
 export const getGetItemShopStockQueryKey = (id: string,) => {
-    return [
+    const queryKey = [
     `/api/items/${id}/shop-stock`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getItemShopStock>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -682,7 +675,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItemShopStock>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItemShopStock>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemShopStock>>, TError> }
 }
 
 export type GetItemShopStockQueryResult = NonNullable<Awaited<ReturnType<typeof getItemShopStock>>>
@@ -698,7 +691,7 @@ export function useGetItemShopStock<TData = Awaited<ReturnType<typeof getItemSho
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemShopStock>>, TError> }
 export function useGetItemShopStock<TData = Awaited<ReturnType<typeof getItemShopStock>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemShopStock>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -708,20 +701,19 @@ export function useGetItemShopStock<TData = Awaited<ReturnType<typeof getItemSho
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemShopStock>>, TError> }
 export function useGetItemShopStock<TData = Awaited<ReturnType<typeof getItemShopStock>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemShopStock>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemShopStock>>, TError> }
 export function useGetItemShopStock<TData = Awaited<ReturnType<typeof getItemShopStock>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemShopStock>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemShopStock>>, TError> } {
 
   const queryOptions = getGetItemShopStockQueryOptions(id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemShopStock>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -755,9 +747,10 @@ export const listItemCategories = async ( options?: Parameters<typeof customFetc
 
 
 export const getListItemCategoriesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/items/categories`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listItemCategories>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -776,7 +769,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listItemCategories>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listItemCategories>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItemCategories>>, TError> }
 }
 
 export type ListItemCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof listItemCategories>>>
@@ -792,7 +785,7 @@ export function useListItemCategories<TData = Awaited<ReturnType<typeof listItem
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItemCategories>>, TError> }
 export function useListItemCategories<TData = Awaited<ReturnType<typeof listItemCategories>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listItemCategories>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -802,20 +795,19 @@ export function useListItemCategories<TData = Awaited<ReturnType<typeof listItem
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItemCategories>>, TError> }
 export function useListItemCategories<TData = Awaited<ReturnType<typeof listItemCategories>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listItemCategories>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItemCategories>>, TError> }
 export function useListItemCategories<TData = Awaited<ReturnType<typeof listItemCategories>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listItemCategories>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItemCategories>>, TError> } {
 
   const queryOptions = getListItemCategoriesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listItemCategories>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1053,9 +1045,10 @@ export const getItemImage = async (id: string, options?: Parameters<typeof custo
 
 
 export const getGetItemImageQueryKey = (id: string,) => {
-    return [
+    const queryKey = [
     `/api/items/${id}/image`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getItemImage>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -1074,7 +1067,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItemImage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItemImage>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemImage>>, TError> }
 }
 
 export type GetItemImageQueryResult = NonNullable<Awaited<ReturnType<typeof getItemImage>>>
@@ -1090,7 +1083,7 @@ export function useGetItemImage<TData = Awaited<ReturnType<typeof getItemImage>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemImage>>, TError> }
 export function useGetItemImage<TData = Awaited<ReturnType<typeof getItemImage>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemImage>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1100,20 +1093,19 @@ export function useGetItemImage<TData = Awaited<ReturnType<typeof getItemImage>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemImage>>, TError> }
 export function useGetItemImage<TData = Awaited<ReturnType<typeof getItemImage>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemImage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemImage>>, TError> }
 export function useGetItemImage<TData = Awaited<ReturnType<typeof getItemImage>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItemImage>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemImage>>, TError> } {
 
   const queryOptions = getGetItemImageQueryOptions(id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItemImage>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

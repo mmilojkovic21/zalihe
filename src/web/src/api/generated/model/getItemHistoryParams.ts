@@ -7,15 +7,15 @@
 import type { ItemHistoryFilter } from './itemHistoryFilter';
 
 export type GetItemHistoryParams = {
-filter?: ItemHistoryFilter;
-/**
- * @minimum 1
- * @maximum 2147483647
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-pageSize?: number;
+  filter?: ItemHistoryFilter;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
 };

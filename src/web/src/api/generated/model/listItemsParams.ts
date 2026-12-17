@@ -9,20 +9,20 @@ import type { SortDirection } from './sortDirection';
 import type { StockStatus } from './stockStatus';
 
 export type ListItemsParams = {
-search?: string;
-category?: string;
-includeInactive?: boolean;
-status?: StockStatus;
-/**
- * @minimum 1
- * @maximum 2147483647
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-pageSize?: number;
-sort?: ItemSort;
-direction?: SortDirection;
+  search?: string;
+  category?: string;
+  includeInactive?: boolean;
+  status?: StockStatus;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
+  sort?: ItemSort;
+  direction?: SortDirection;
 };

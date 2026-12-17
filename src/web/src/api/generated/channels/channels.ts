@@ -45,6 +45,26 @@ import type { ErrorType , BodyType } from '../../http';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -85,9 +105,10 @@ export const listChannels = async ( options?: Parameters<typeof customFetch>[1])
 
 
 export const getListChannelsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/channels`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listChannels>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -106,7 +127,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listChannels>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listChannels>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listChannels>>, TError> }
 }
 
 export type ListChannelsQueryResult = NonNullable<Awaited<ReturnType<typeof listChannels>>>
@@ -122,7 +143,7 @@ export function useListChannels<TData = Awaited<ReturnType<typeof listChannels>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listChannels>>, TError> }
 export function useListChannels<TData = Awaited<ReturnType<typeof listChannels>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChannels>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -132,20 +153,19 @@ export function useListChannels<TData = Awaited<ReturnType<typeof listChannels>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listChannels>>, TError> }
 export function useListChannels<TData = Awaited<ReturnType<typeof listChannels>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChannels>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listChannels>>, TError> }
 export function useListChannels<TData = Awaited<ReturnType<typeof listChannels>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChannels>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listChannels>>, TError> } {
 
   const queryOptions = getListChannelsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listChannels>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -179,9 +199,10 @@ export const getChannelSummary = async (id: string, options?: Parameters<typeof 
 
 
 export const getGetChannelSummaryQueryKey = (id: string,) => {
-    return [
+    const queryKey = [
     `/api/channels/${id}/summary`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getChannelSummary>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -200,7 +221,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChannelSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChannelSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChannelSummary>>, TError> }
 }
 
 export type GetChannelSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getChannelSummary>>>
@@ -216,7 +237,7 @@ export function useGetChannelSummary<TData = Awaited<ReturnType<typeof getChanne
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChannelSummary>>, TError> }
 export function useGetChannelSummary<TData = Awaited<ReturnType<typeof getChannelSummary>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChannelSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -226,20 +247,19 @@ export function useGetChannelSummary<TData = Awaited<ReturnType<typeof getChanne
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChannelSummary>>, TError> }
 export function useGetChannelSummary<TData = Awaited<ReturnType<typeof getChannelSummary>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChannelSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChannelSummary>>, TError> }
 export function useGetChannelSummary<TData = Awaited<ReturnType<typeof getChannelSummary>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChannelSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChannelSummary>>, TError> } {
 
   const queryOptions = getGetChannelSummaryQueryOptions(id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChannelSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -259,25 +279,11 @@ export const getConnectWooCommerceUrl = () => {
 
 export const connectWooCommerce = async (connectWooCommerceRequest: ConnectWooCommerceRequest, options?: Parameters<typeof customFetch>[1]): Promise<SalesChannelDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<SalesChannelDto>(getConnectWooCommerceUrl(),
+  return customFetch<SalesChannelDto>(getConnectWooCommerceUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(connectWooCommerceRequest)
   }
 );}
@@ -340,25 +346,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 export const startWooCommerceAuthorization = async (startWooCommerceAuthorizationRequest: StartWooCommerceAuthorizationRequest, options?: Parameters<typeof customFetch>[1]): Promise<ShopAuthorizationDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<ShopAuthorizationDto>(getStartWooCommerceAuthorizationUrl(),
+  return customFetch<ShopAuthorizationDto>(getStartWooCommerceAuthorizationUrl(),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(startWooCommerceAuthorizationRequest)
   }
 );}
@@ -556,25 +548,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 export const replaceChannelCredentials = async (id: string,
     replaceCredentialsRequest: ReplaceCredentialsRequest, options?: Parameters<typeof customFetch>[1]): Promise<SalesChannelDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<SalesChannelDto>(getReplaceChannelCredentialsUrl(id),
+  return customFetch<SalesChannelDto>(getReplaceChannelCredentialsUrl(id),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(replaceCredentialsRequest)
   }
 );}
@@ -718,9 +696,10 @@ export const previewProductImport = async (id: string, options?: Parameters<type
 
 
 export const getPreviewProductImportQueryKey = (id: string,) => {
-    return [
+    const queryKey = [
     `/api/channels/${id}/products/preview`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof previewProductImport>>, ErrorType<ApiProblemDetails | ProblemDetails>>;
     }
 
 
@@ -739,7 +718,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof previewProductImport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof previewProductImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewProductImport>>, TError> }
 }
 
 export type PreviewProductImportQueryResult = NonNullable<Awaited<ReturnType<typeof previewProductImport>>>
@@ -755,7 +734,7 @@ export function usePreviewProductImport<TData = Awaited<ReturnType<typeof previe
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewProductImport>>, TError> }
 export function usePreviewProductImport<TData = Awaited<ReturnType<typeof previewProductImport>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewProductImport>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -765,20 +744,19 @@ export function usePreviewProductImport<TData = Awaited<ReturnType<typeof previe
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewProductImport>>, TError> }
 export function usePreviewProductImport<TData = Awaited<ReturnType<typeof previewProductImport>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewProductImport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewProductImport>>, TError> }
 export function usePreviewProductImport<TData = Awaited<ReturnType<typeof previewProductImport>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewProductImport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewProductImport>>, TError> } {
 
   const queryOptions = getPreviewProductImportQueryOptions(id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewProductImport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -799,25 +777,11 @@ export const getImportProductsUrl = (id: string,) => {
 export const importProducts = async (id: string,
     importProductsRequest: ImportProductsRequest, options?: Parameters<typeof customFetch>[1]): Promise<ProductImportResultDto> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<ProductImportResultDto>(getImportProductsUrl(id),
+  return customFetch<ProductImportResultDto>(getImportProductsUrl(id),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(importProductsRequest)
   }
 );}

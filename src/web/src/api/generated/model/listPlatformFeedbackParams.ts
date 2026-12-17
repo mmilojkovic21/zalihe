@@ -7,15 +7,15 @@
 import type { FeedbackStatus } from './feedbackStatus';
 
 export type ListPlatformFeedbackParams = {
-status?: FeedbackStatus;
-/**
- * @minimum 1
- * @maximum 2147483647
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-pageSize?: number;
+  status?: FeedbackStatus;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
 };

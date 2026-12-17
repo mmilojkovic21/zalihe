@@ -6,9 +6,9 @@
  */
 
 export type GetItemStockHistoryParams = {
-/**
- * @minimum 7
- * @maximum 365
- */
-days?: number;
+  /**
+   * @minimum 7
+   * @maximum 365
+   */
+  days?: number;
 };

@@ -6,5 +6,5 @@
  */
 
 export type GetReportSummaryParams = {
-category?: string;
+  category?: string;
 };

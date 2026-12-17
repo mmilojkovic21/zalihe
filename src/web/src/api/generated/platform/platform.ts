@@ -42,6 +42,26 @@ import type { ErrorType , BodyType } from '../../http';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -82,9 +102,10 @@ export const getPlatformSummary = async ( options?: Parameters<typeof customFetc
 
 
 export const getGetPlatformSummaryQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/platform/summary`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPlatformSummary>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -103,7 +124,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformSummary>>, TError> }
 }
 
 export type GetPlatformSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformSummary>>>
@@ -119,7 +140,7 @@ export function useGetPlatformSummary<TData = Awaited<ReturnType<typeof getPlatf
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformSummary>>, TError> }
 export function useGetPlatformSummary<TData = Awaited<ReturnType<typeof getPlatformSummary>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -129,20 +150,19 @@ export function useGetPlatformSummary<TData = Awaited<ReturnType<typeof getPlatf
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformSummary>>, TError> }
 export function useGetPlatformSummary<TData = Awaited<ReturnType<typeof getPlatformSummary>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformSummary>>, TError> }
 export function useGetPlatformSummary<TData = Awaited<ReturnType<typeof getPlatformSummary>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformSummary>>, TError> } {
 
   const queryOptions = getGetPlatformSummaryQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -183,9 +203,10 @@ export const listPlatformCompanies = async (params?: ListPlatformCompaniesParams
 
 
 export const getListPlatformCompaniesQueryKey = (params?: ListPlatformCompaniesParams,) => {
-    return [
+    const queryKey = [
     `/api/platform/companies`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listPlatformCompanies>>, ErrorType<ApiProblemDetails | ProblemDetails>>;
     }
 
 
@@ -204,7 +225,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPlatformCompanies>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPlatformCompanies>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformCompanies>>, TError> }
 }
 
 export type ListPlatformCompaniesQueryResult = NonNullable<Awaited<ReturnType<typeof listPlatformCompanies>>>
@@ -220,7 +241,7 @@ export function useListPlatformCompanies<TData = Awaited<ReturnType<typeof listP
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformCompanies>>, TError> }
 export function useListPlatformCompanies<TData = Awaited<ReturnType<typeof listPlatformCompanies>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  params?: ListPlatformCompaniesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformCompanies>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -230,20 +251,19 @@ export function useListPlatformCompanies<TData = Awaited<ReturnType<typeof listP
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformCompanies>>, TError> }
 export function useListPlatformCompanies<TData = Awaited<ReturnType<typeof listPlatformCompanies>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  params?: ListPlatformCompaniesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformCompanies>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformCompanies>>, TError> }
 export function useListPlatformCompanies<TData = Awaited<ReturnType<typeof listPlatformCompanies>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  params?: ListPlatformCompaniesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformCompanies>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformCompanies>>, TError> } {
 
   const queryOptions = getListPlatformCompaniesQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformCompanies>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -277,9 +297,10 @@ export const getPlatformFeedbackSummary = async ( options?: Parameters<typeof cu
 
 
 export const getGetPlatformFeedbackSummaryQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/platform/feedback/summary`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -298,7 +319,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError> }
 }
 
 export type GetPlatformFeedbackSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformFeedbackSummary>>>
@@ -314,7 +335,7 @@ export function useGetPlatformFeedbackSummary<TData = Awaited<ReturnType<typeof 
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError> }
 export function useGetPlatformFeedbackSummary<TData = Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -324,20 +345,19 @@ export function useGetPlatformFeedbackSummary<TData = Awaited<ReturnType<typeof 
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError> }
 export function useGetPlatformFeedbackSummary<TData = Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError> }
 export function useGetPlatformFeedbackSummary<TData = Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError> } {
 
   const queryOptions = getGetPlatformFeedbackSummaryQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -378,9 +398,10 @@ export const listPlatformFeedback = async (params?: ListPlatformFeedbackParams, 
 
 
 export const getListPlatformFeedbackQueryKey = (params?: ListPlatformFeedbackParams,) => {
-    return [
+    const queryKey = [
     `/api/platform/feedback`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listPlatformFeedback>>, ErrorType<ApiProblemDetails | ProblemDetails>>;
     }
 
 
@@ -399,7 +420,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPlatformFeedback>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPlatformFeedback>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformFeedback>>, TError> }
 }
 
 export type ListPlatformFeedbackQueryResult = NonNullable<Awaited<ReturnType<typeof listPlatformFeedback>>>
@@ -415,7 +436,7 @@ export function useListPlatformFeedback<TData = Awaited<ReturnType<typeof listPl
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformFeedback>>, TError> }
 export function useListPlatformFeedback<TData = Awaited<ReturnType<typeof listPlatformFeedback>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  params?: ListPlatformFeedbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformFeedback>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -425,20 +446,19 @@ export function useListPlatformFeedback<TData = Awaited<ReturnType<typeof listPl
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformFeedback>>, TError> }
 export function useListPlatformFeedback<TData = Awaited<ReturnType<typeof listPlatformFeedback>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  params?: ListPlatformFeedbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformFeedback>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformFeedback>>, TError> }
 export function useListPlatformFeedback<TData = Awaited<ReturnType<typeof listPlatformFeedback>>, TError = ErrorType<ApiProblemDetails | ProblemDetails>>(
  params?: ListPlatformFeedbackParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPlatformFeedback>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformFeedback>>, TError> } {
 
   const queryOptions = getListPlatformFeedbackQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPlatformFeedback>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -459,25 +479,11 @@ export const getSetPlatformFeedbackStatusUrl = (id: string,) => {
 export const setPlatformFeedbackStatus = async (id: string,
     setFeedbackStatusRequest: SetFeedbackStatusRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<void>(getSetPlatformFeedbackStatusUrl(id),
+  return customFetch<void>(getSetPlatformFeedbackStatusUrl(id),
   {
     ...options,
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(setFeedbackStatusRequest)
   }
 );}
@@ -554,9 +560,10 @@ export const getPlatformFeedbackScreenshot = async (id: string, options?: Parame
 
 
 export const getGetPlatformFeedbackScreenshotQueryKey = (id: string,) => {
-    return [
+    const queryKey = [
     `/api/platform/feedback/${id}/screenshot`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -575,7 +582,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError> }
 }
 
 export type GetPlatformFeedbackScreenshotQueryResult = NonNullable<Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>>
@@ -591,7 +598,7 @@ export function useGetPlatformFeedbackScreenshot<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError> }
 export function useGetPlatformFeedbackScreenshot<TData = Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -601,20 +608,19 @@ export function useGetPlatformFeedbackScreenshot<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError> }
 export function useGetPlatformFeedbackScreenshot<TData = Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError> }
 export function useGetPlatformFeedbackScreenshot<TData = Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError> } {
 
   const queryOptions = getGetPlatformFeedbackScreenshotQueryOptions(id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlatformFeedbackScreenshot>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

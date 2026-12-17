@@ -6,20 +6,18 @@
  */
 
 export type ListOrdersParams = {
-search?: string;
-/**
- * @maxLength 32
- */
-status?: string;
-unlinkedOnly?: boolean;
-/**
- * @minimum 1
- * @maximum 2147483647
- */
-page?: number;
-/**
- * @minimum 1
- * @maximum 100
- */
-pageSize?: number;
+  search?: string;
+  /** @maxLength 32 */
+  status?: string;
+  unlinkedOnly?: boolean;
+  /**
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
 };

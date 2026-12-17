@@ -38,6 +38,26 @@ import type { ErrorType , BodyType } from '../../http';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -152,25 +172,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 export const answerFeedbackPrompt = async (prompt: FeedbackPrompt,
     answerPromptRequest: AnswerPromptRequest, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-return customFetch<void>(getAnswerFeedbackPromptUrl(prompt),
+  return customFetch<void>(getAnswerFeedbackPromptUrl(prompt),
   {
     ...options,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(answerPromptRequest)
   }
 );}
@@ -247,9 +253,10 @@ export const listAnsweredFeedbackPrompts = async ( options?: Parameters<typeof c
 
 
 export const getListAnsweredFeedbackPromptsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/feedback/prompts`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, ErrorType<ProblemDetails>>;
     }
 
 
@@ -268,7 +275,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError> }
 }
 
 export type ListAnsweredFeedbackPromptsQueryResult = NonNullable<Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>>
@@ -284,7 +291,7 @@ export function useListAnsweredFeedbackPrompts<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError> }
 export function useListAnsweredFeedbackPrompts<TData = Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -294,20 +301,19 @@ export function useListAnsweredFeedbackPrompts<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError> }
 export function useListAnsweredFeedbackPrompts<TData = Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError> }
 export function useListAnsweredFeedbackPrompts<TData = Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError> } {
 
   const queryOptions = getListAnsweredFeedbackPromptsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAnsweredFeedbackPrompts>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
