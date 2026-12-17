@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ItemsFile" xml:space="preserve"><value>lagerko-items-{0}.csv</value></data>
+  <data name="MovementsFile" xml:space="preserve"><value>lagerko-movements-{0}-{1}.csv</value></data>
+  <data name="Item_Sku" xml:space="preserve"><value>SKU</value></data>
+  <data name="Item_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Item_Barcode" xml:space="preserve"><value>Barcode</value></data>
+  <data name="Item_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Item_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Item_Group" xml:space="preserve"><value>Group</value></data>
+  <data name="Item_PurchasePrice" xml:space="preserve"><value>Purchase price</value></data>
+  <data name="Item_SalePrice" xml:space="preserve"><value>Sale price</value></data>
+  <data name="Item_MinStock" xml:space="preserve"><value>Minimum stock</value></data>
+  <data name="Item_Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Item_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="Movement_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Movement_Sku" xml:space="preserve"><value>SKU</value></data>
+  <data name="Movement_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Movement_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Movement_Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Movement_Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Movement_Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Movement_Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Movement_Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Movement_User" xml:space="preserve"><value>User</value></data>
+  <data name="Type_Receipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="Type_Sale" xml:space="preserve"><value>Sale</value></data>
+  <data name="Type_Adjustment" xml:space="preserve"><value>Correction</value></data>
+  <data name="Type_Return" xml:space="preserve"><value>Return</value></data>
+  <data name="Source_Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Source_Csv" xml:space="preserve"><value>CSV import</value></data>
+  <data name="Source_WooCommerce" xml:space="preserve"><value>WooCommerce</value></data>
+  <data name="Unit_Kom" xml:space="preserve"><value>pcs</value></data>
+  <data name="Unit_Kg" xml:space="preserve"><value>kg</value></data>
+  <data name="Unit_G" xml:space="preserve"><value>g</value></data>
+  <data name="Unit_L" xml:space="preserve"><value>l</value></data>
+  <data name="Unit_Ml" xml:space="preserve"><value>ml</value></data>
+  <data name="Unit_M" xml:space="preserve"><value>m</value></data>
+  <data name="Unit_Pak" xml:space="preserve"><value>pack</value></data>
+</root>

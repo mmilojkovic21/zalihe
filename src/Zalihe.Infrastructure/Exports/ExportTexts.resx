@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ItemsFile" xml:space="preserve"><value>lagerko-artikli-{0}.csv</value></data>
+  <data name="MovementsFile" xml:space="preserve"><value>lagerko-kretanja-{0}-{1}.csv</value></data>
+  <data name="Item_Sku" xml:space="preserve"><value>Šifra</value></data>
+  <data name="Item_Name" xml:space="preserve"><value>Naziv</value></data>
+  <data name="Item_Barcode" xml:space="preserve"><value>Barkod</value></data>
+  <data name="Item_Unit" xml:space="preserve"><value>Jedinica mere</value></data>
+  <data name="Item_Category" xml:space="preserve"><value>Kategorija</value></data>
+  <data name="Item_Group" xml:space="preserve"><value>Grupa</value></data>
+  <data name="Item_PurchasePrice" xml:space="preserve"><value>Nabavna cena</value></data>
+  <data name="Item_SalePrice" xml:space="preserve"><value>Prodajna cena</value></data>
+  <data name="Item_MinStock" xml:space="preserve"><value>Minimalna zaliha</value></data>
+  <data name="Item_Stock" xml:space="preserve"><value>Stanje</value></data>
+  <data name="Item_Active" xml:space="preserve"><value>Aktivan</value></data>
+  <data name="Yes" xml:space="preserve"><value>Da</value></data>
+  <data name="No" xml:space="preserve"><value>Ne</value></data>
+  <data name="Movement_Date" xml:space="preserve"><value>Datum</value></data>
+  <data name="Movement_Sku" xml:space="preserve"><value>Šifra</value></data>
+  <data name="Movement_Item" xml:space="preserve"><value>Artikal</value></data>
+  <data name="Movement_Type" xml:space="preserve"><value>Vrsta</value></data>
+  <data name="Movement_Quantity" xml:space="preserve"><value>Količina</value></data>
+  <data name="Movement_Unit" xml:space="preserve"><value>Jedinica mere</value></data>
+  <data name="Movement_Source" xml:space="preserve"><value>Izvor</value></data>
+  <data name="Movement_Reference" xml:space="preserve"><value>Referenca</value></data>
+  <data name="Movement_Note" xml:space="preserve"><value>Napomena</value></data>
+  <data name="Movement_User" xml:space="preserve"><value>Korisnik</value></data>
+  <data name="Type_Receipt" xml:space="preserve"><value>Prijem</value></data>
+  <data name="Type_Sale" xml:space="preserve"><value>Prodaja</value></data>
+  <data name="Type_Adjustment" xml:space="preserve"><value>Korekcija</value></data>
+  <data name="Type_Return" xml:space="preserve"><value>Povrat</value></data>
+  <data name="Source_Manual" xml:space="preserve"><value>Ručno</value></data>
+  <data name="Source_Csv" xml:space="preserve"><value>CSV uvoz</value></data>
+  <data name="Source_WooCommerce" xml:space="preserve"><value>WooCommerce</value></data>
+  <data name="Unit_Kom" xml:space="preserve"><value>kom</value></data>
+  <data name="Unit_Kg" xml:space="preserve"><value>kg</value></data>
+  <data name="Unit_G" xml:space="preserve"><value>g</value></data>
+  <data name="Unit_L" xml:space="preserve"><value>l</value></data>
+  <data name="Unit_Ml" xml:space="preserve"><value>ml</value></data>
+  <data name="Unit_M" xml:space="preserve"><value>m</value></data>
+  <data name="Unit_Pak" xml:space="preserve"><value>pak</value></data>
+</root>

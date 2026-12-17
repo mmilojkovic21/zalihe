@@ -285,6 +285,8 @@ Radi kao korisnik `app`, ne root. Folder `/data/keys` (ključevi za šifrovanje)
 
 **`Reports/ReportService.cs`**: izveštaji (SPEC 2.6), samo za aktivne artikle. **Prodato** je prodaja umanjena za povraćaj, pa se otkazana porudžbina (`Sale` pa `Return`) ne računa kao prodata; isto važi za „prodato 30 dana” u `ItemService`. `GetSummaryAsync`: vrednost zaliha, broj artikala na stanju bez nabavne cene (nisu u vrednosti), broj i vrednost robe koja stoji. `ListTopSellersAsync`: najviše prodato u poslednjih 30 dana (grupisanje kretanja po artiklu u SQL-u). `ListSlowMoversAsync`: na stanju, bez nijedne prodaje 60 dana; artikli dodati u tom periodu se preskaču jer nisu ni imali priliku da se prodaju. Prvo najviše uloženog novca, artikli bez cene na kraju, uz datum poslednje prodaje. `ListCategoryValuesAsync`: vrednost po kategoriji, artikli bez kategorije su jedna grupa. Liste imaju pretragu (naziv, šifra), filter po kategoriji i paginaciju.
 
+**`Exports/ExportService.cs`**: podaci za izvoz (admin i menadžer): svi artikli, i neaktivni, sa trenutnim stanjem, i kretanja u periodu. Period su celi dani po beogradskom vremenu (od ponoći prvog do ponoći posle poslednjeg dana); kraj pre početka je `export.range_invalid`. Samo čita, a format fajla je posao Infrastructure.
+
 **`Alerts/LowStockAlertService.cs`** i **`Tenants/LowStockAlert.cs`** (domen): email o artiklima koje treba naručiti (SPEC 2.5). Isti uslovi kao statusi u aplikaciji: aktivni artikli na minimumu ili ispod, ili bez zaliha, najhitniji prvi. `LowStockAlert` (jedan po firmi) pamti artikle koji su već bili u emailu i kad je poslat poslednji. `Check()` odlučuje: email ide kad je bar jedan artikal nov, najviše jednom dnevno i samo od 7 do 21 h po beogradskom vremenu. Artikal koji se oporavi se zaboravlja, pa ponovni pad opet izaziva email. Email se šalje pre čuvanja, pa neuspelo slanje ništa ne obeleži i sledeće pokretanje pokuša ponovo. `IAlertEmails` je interfejs ka Infrastructure (tekstovi, SMTP). Migracija `AddLowStockAlerts`.
 
 **`Feedback/FeedbackService.cs`** i **`Feedback/FeedbackMessage.cs`**, **`FeedbackScreenshot.cs`** (domen): utisci korisnika (SPEC 11.10). `FeedbackMessage.Write()` je napisana poruka (predlog, problem, suvišno), a `Answer()` odgovor na pitanje u aplikaciji (`FeedbackPrompt`). Običan „Jeste” odmah je pročitan, pa ne ide u email ni u listu, samo se broji. Pitanje se odgovara jednom po korisniku; drugi odgovor se tiho preskače. Najviše 20 poruka po korisniku na sat. Slika ekrana je poseban red (ključ je poruka), da je liste nikad ne učitavaju, a tip se proverava po prvim bajtovima, kao kod slike artikla. Posle čuvanja `IBackgroundJobs.EmailFeedback` zakaže email vlasniku. Migracije `AddFeedback` i `AddFeedbackScreenshot`.
@@ -536,6 +538,8 @@ Primer odgovora sa greškom:
 
 **`Reports/ReportsController.cs`**: `GET /api/reports/summary`, `top-sellers`, `slow-movers` i `stock-value`.
 
+**`Exports/ExportsController.cs`**: `GET /api/exports/items` i `GET /api/exports/movements?from=&to=` (datumi `2026-12-01`) vraćaju CSV sa `Content-Disposition` imenom fajla i `Cache-Control: private, no-store`. Fajl piše **`Infrastructure/Exports/CsvExports.cs`**: UTF-8 sa BOM-om, `;` između kolona i decimalni zarez bez obzira na jezik (Excel podešen za Srbiju), zaglavlja i jedinice na jeziku korisnika (`ExportTexts.resx`, `ExportTexts.en.resx`), vreme po beogradskom. Tekst koji počinje sa `=`, `+`, `-` ili `@` dobija apostrof ispred, da ga Excel ne izvrši kao formulu (naziv proizvoda iz prodavnice može biti bilo šta). Srpska zaglavlja su ona koja CSV uvoz prepoznaje, pa izvezeni artikli mogu ponovo da se uvezu.
+
 **`Imports/ImportsController.cs`**: `POST /api/imports/items/analyze`, `/preview` i `/api/imports/items`, sve kao `multipart/form-data` (fajl + broj kolone za svako polje, `ItemImportForm`). Fajl se šalje u svakom koraku, pa server ne čuva stanje između koraka. Najveći fajl je 5 MB.
 
 **`Stock/StockController.cs`**: `POST /api/items/{id}/movements` i `GET /api/stock/summary`. Istorija je u `GET /api/items/{id}/history` (`ItemsController`), zajedno sa izmenama artikla. Namerno nema endpointa za izmenu ili brisanje kretanja.
@@ -706,6 +710,8 @@ Početna, prijava i registracija su u glavnom paketu. Sve ostale stranice se uč
 
 **`pages/receipts/NewReceiptPage.tsx`**: „Novi prijem” (`/receipts/new`, širina forme): dobavljač, broj dokumenta, datum (podrazumevano danas, `todayIso`), stavke preko `ItemPicker` (isti artikal ponovo dodaje 1), količina sa − i +, nabavna cena popunjena trenutnom cenom artikla i „Postavi kao nabavnu cenu” kad se razlikuje, broj stavki i ukupno. Na `receipt.duplicate_document` pokaže kad je dokument već proknjižen i dugme „Ipak proknjiži”. Posle knjiženja vodi na listu sa otvorenim prijemom. Zaposleni bez prava na cene ne vidi polje za cenu ni iznose. `lib/format.ts` ima `formatDate` za datum bez vremena („2. 11. 2026.”, uvek isti dan bez obzira na vremensku zonu).
 
+**`pages/reports/ExportModal.tsx`**: „Izvezi u Excel” na Izveštajima: artikli sa stanjem, i kretanja za period (podrazumevano ovaj mesec; kraj pre početka se ne šalje). Preuzimanje ide preko `downloadFile()` iz `lib/download.ts`: `fetch`, pa fajl pod imenom iz odgovora, a greška se prikaže u prozoru umesto da se otvori strana sa greškom.
+
 **`pages/reports/ReportsPage.tsx`**: „Izveštaji” (`/reports`): traka sa četiri brojke, pilule za izveštaj (`?r=slowMovers`, `?r=stockValue`; najprodavaniji su podrazumevani), pretraga i kategorija (`?cat=`), pa tabela sa paginacijom. Učitava se samo izabrani izveštaj. Vrednost po kategoriji nema pretragu ni filter, a udeo računa od ukupne vrednosti (`formatPercent()`).
 
 **`pages/settings/SettingsPage.tsx`**: „Podešavanja” (`/settings`, obična širina): tri male forme koje se čuvaju posebno (Firma, Moj nalog, Lozinka), sa `SaveButton` i `useShake`. Email nije polje, jer ne može da se menja. Jezik se primeni kroz `me` (`useCurrentUser`), čim se sačuva.
@@ -776,6 +782,8 @@ Testovi lažiraju `fetch` (`mockFetch` odgovara redom poziva, a `mockApi` prema 
 **`Zalihe.IntegrationTests/Imports/ItemImportTests.cs`**: analiza, pregled, uvoz sa početnim stanjem, preskakanje postojećih šifri, Windows-1250 fajl, loši fajlovi, antiforgery i izolacija: šifra druge firme se ne računa kao postojeća.
 
 **`Zalihe.IntegrationTests/Dashboard/DashboardTests.cs`**: vrednost i brojke (neaktivni se ne računaju), redosled hitnosti, poslednja kretanja, prazna firma i izolacija firmi.
+
+**`Zalihe.IntegrationTests/Exports/ExportsTests.cs`**: fajl za Excel (BOM, kolone, decimalni zarez, neaktivni), tekst koji bi Excel izvršio ili podelio, zaglavlja na engleskom, celi dani po beogradskom vremenu, greške perioda, uloge i izolacija firmi.
 
 **`Zalihe.IntegrationTests/Reports/ReportsTests.cs`**: prodato umanjeno za povraćaj i bez starih prodaja, pretraga, kategorija i neaktivni, roba koja stoji (redosled po vrednosti, novi artikli i stare prodaje), vrednost po kategoriji, izolacija firmi. API sve beleži kao „sada”, pa testovi datume pomeraju unazad SQL-om.
 

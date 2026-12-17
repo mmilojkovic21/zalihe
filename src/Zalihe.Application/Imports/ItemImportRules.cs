@@ -52,7 +52,7 @@ public static class ItemImportRules
         [ItemImportField.GroupName] = ["grupa", "group", "groupname", "nazivgrupe"],
         [ItemImportField.PurchasePrice] = ["nabavnacena", "nabavna", "purchaseprice", "cost", "costprice"],
         [ItemImportField.SalePrice] = ["prodajnacena", "prodajna", "cena", "mpcena", "price", "saleprice"],
-        [ItemImportField.MinStock] = ["minimalnazaliha", "minimum", "minzaliha", "min", "minstock", "reorderlevel"],
+        [ItemImportField.MinStock] = ["minimalnazaliha", "minimumstock", "minimum", "minzaliha", "min", "minstock", "reorderlevel"],
         [ItemImportField.InitialStock] = ["stanje", "pocetnostanje", "kolicina", "zaliha", "stock", "quantity", "qty"],
     };
 

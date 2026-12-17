@@ -278,6 +278,9 @@
       "too_many": "Stiglo je mnogo poruka za kratko vreme. Pokušaj ponovo za sat vremena.",
       "screenshot_too_large": "Slika je prevelika (najviše {{maxMb}} MB).",
       "screenshot_unsupported": "Ovo nije slika. Izaberi PNG, JPG ili WebP."
+    },
+    "export": {
+      "range_invalid": "Kraj perioda je pre početka."
     }
   },
   "items": {
@@ -802,6 +805,23 @@
       "withoutPrice_one": "{{count}} artikal bez nabavne cene",
       "withoutPrice_few": "{{count}} artikla bez nabavne cene",
       "withoutPrice_other": "{{count}} artikala bez nabavne cene"
+    },
+    "export": {
+      "open": "Izvezi u Excel",
+      "title": "Izvoz u Excel",
+      "intro": "Preuzimaš CSV fajl koji se otvara u Excelu, sa slovima i decimalnim zarezom kako treba.",
+      "items": {
+        "title": "Artikli sa stanjem",
+        "body": "Svi artikli, i neaktivni, sa šifrom, cenama, minimalnom zalihom i trenutnim stanjem. Isti fajl možeš kasnije i da uvezeš.",
+        "submit": "Preuzmi artikle"
+      },
+      "movements": {
+        "title": "Kretanja zaliha",
+        "body": "Svaki prijem, prodaja, povrat i korekcija u periodu, sa datumom, izvorom i korisnikom.",
+        "from": "Od",
+        "to": "Do",
+        "submit": "Preuzmi kretanja"
+      }
     }
   },
   "settings": {
@@ -1125,7 +1145,7 @@
       },
       "export": {
         "title": "Izvoz podataka",
-        "body": "Podatke svoje firme možeš da dobiješ kad god hoćeš: piši na {{email}} i poslaćemo ti ih u CSV fajlu, koji se otvara u Excelu."
+        "body": "Podatke svoje firme možeš da preuzmeš kad god hoćeš: u Izveštajima, preko „Izvezi u Excel”, dobijaš artikle sa stanjem i kretanja zaliha u CSV fajlu, koji se otvara u Excelu. Ako ti treba još nešto, piši na {{email}}."
       },
       "deletion": {
         "title": "Brisanje naloga i podataka",

@@ -278,6 +278,9 @@
       "too_many": "You've sent many messages in a short time. Try again in an hour.",
       "screenshot_too_large": "The picture is too large (at most {{maxMb}} MB).",
       "screenshot_unsupported": "This is not a picture. Choose PNG, JPG or WebP."
+    },
+    "export": {
+      "range_invalid": "The period ends before it starts."
     }
   },
   "items": {
@@ -802,6 +805,23 @@
       "withoutPrice_one": "{{count}} item without a purchase price",
       "withoutPrice_few": "{{count}} items without a purchase price",
       "withoutPrice_other": "{{count}} items without a purchase price"
+    },
+    "export": {
+      "open": "Export to Excel",
+      "title": "Export to Excel",
+      "intro": "You get a CSV file that opens in Excel. It uses a decimal comma and \";\" between columns, as Excel set up for Serbia expects.",
+      "items": {
+        "title": "Items with stock",
+        "body": "Every item, inactive ones too, with its SKU, prices, minimum stock and current stock. You can import the same file again later.",
+        "submit": "Download items"
+      },
+      "movements": {
+        "title": "Stock movements",
+        "body": "Every receipt, sale, return and correction in the period, with its date, source and user.",
+        "from": "From",
+        "to": "To",
+        "submit": "Download movements"
+      }
     }
   },
   "settings": {
@@ -1125,7 +1145,7 @@
       },
       "export": {
         "title": "Exporting your data",
-        "body": "You can get your company's data at any time: write to {{email}} and we'll send it to you as a CSV file, which opens in Excel."
+        "body": "You can download your company's data at any time: in Reports, \"Export to Excel\" gives you your items with stock and your stock movements as CSV files, which open in Excel. If you need anything else, write to {{email}}."
       },
       "deletion": {
         "title": "Deleting your account and data",

@@ -52,6 +52,30 @@ public class ItemImportRulesTests
     }
 
     [Theory]
+    [InlineData("Šifra;Naziv;Barkod;Jedinica mere;Kategorija;Grupa;Nabavna cena;Prodajna cena;Minimalna zaliha;Stanje;Aktivan")]
+    [InlineData("SKU;Name;Barcode;Unit;Category;Group;Purchase price;Sale price;Minimum stock;Stock;Active")]
+    public void SuggestMapping_HeadersOfItemExport_MapsEveryField(string header)
+    {
+        // Act
+        var mapping = ItemImportRules.SuggestMapping(header.Split(';'));
+
+        // Assert: an exported item file can be imported again without choosing columns.
+        mapping.ShouldBe(new Dictionary<ItemImportField, int>
+        {
+            [ItemImportField.Sku] = 0,
+            [ItemImportField.Name] = 1,
+            [ItemImportField.Barcode] = 2,
+            [ItemImportField.Unit] = 3,
+            [ItemImportField.Category] = 4,
+            [ItemImportField.GroupName] = 5,
+            [ItemImportField.PurchasePrice] = 6,
+            [ItemImportField.SalePrice] = 7,
+            [ItemImportField.MinStock] = 8,
+            [ItemImportField.InitialStock] = 9,
+        }, ignoreOrder: true);
+    }
+
+    [Theory]
     [InlineData("kom", Unit.Kom)]
     [InlineData("Kom.", Unit.Kom)]
     [InlineData("komada", Unit.Kom)]

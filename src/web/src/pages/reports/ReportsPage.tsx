@@ -1,6 +1,6 @@
-import { Anchor, Box, Group, Loader, Select, SimpleGrid, Stack, Table, Text, TextInput, Title } from '@mantine/core'
-import { useDebouncedValue } from '@mantine/hooks'
-import { IconSearch } from '@tabler/icons-react'
+import { Anchor, Box, Button, Group, Loader, Select, SimpleGrid, Stack, Table, Text, TextInput, Title } from '@mantine/core'
+import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
+import { IconDownload, IconSearch } from '@tabler/icons-react'
 import { keepPreviousData, type UseQueryResult } from '@tanstack/react-query'
 import { type ReactNode, useEffect, useState } from 'react'
 import type { TFunction } from 'i18next'
@@ -22,6 +22,7 @@ import { DEFAULT_PAGE_SIZE, parsePageSize } from '../../lib/pageSize'
 import { matchesSearch } from '../../lib/search'
 import { useLoadingDisplay } from '../../lib/useLoadingDisplay'
 import { useCompactTables } from '../../lib/usePhone'
+import { ExportModal } from './ExportModal'
 
 const sectionStyle = { borderRadius: 'var(--mantine-radius-md)' }
 const number = { ff: 'monospace', fz: 'sm', style: { fontVariantNumeric: 'tabular-nums' } } as const
@@ -87,19 +88,26 @@ export function ReportsPage() {
     update({ report, search: '', category: report === 'stockValue' ? null : state.category })
   }
 
+  const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
   const list = { search: state.search, category, page: state.page, pageSize: state.pageSize }
   const pager = { onChange: (page: number) => update({ page }), onPageSizeChange: (pageSize: number) => update({ pageSize }) }
 
   return (
     <Stack gap="lg">
-      <Stack gap={4}>
-        <Title order={1} lts="-0.01em">
-          {t('reports.title')}
-        </Title>
-        <Text fz="sm" c="dimmed">
-          {t('reports.description')}
-        </Text>
-      </Stack>
+      <Group justify="space-between" align="flex-end" gap="md">
+        <Stack gap={4}>
+          <Title order={1} lts="-0.01em">
+            {t('reports.title')}
+          </Title>
+          <Text fz="sm" c="dimmed">
+            {t('reports.description')}
+          </Text>
+        </Stack>
+        <Button variant="default" leftSection={<IconDownload size={16} stroke={1.8} />} onClick={openExport}>
+          {t('reports.export.open')}
+        </Button>
+      </Group>
+      <ExportModal opened={exportOpened} onClose={closeExport} />
 
       {/* One strip divided by lines, not separate cards (DESIGN.md): the 1 px gaps show the line color. */}
       {summary.isError ? (
