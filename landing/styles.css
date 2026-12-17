@@ -294,7 +294,7 @@ details p { padding-bottom: 16px; color: var(--text-2); }
 
 .foot { border-top: 1px solid var(--line); padding-block: 24px; }
 .foot-in { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
-.foot-nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.foot-nav { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
 .foot-who { margin: 0; font-size: 14px; color: var(--muted); }
 
 /* Narrow screens */

@@ -83,8 +83,7 @@
       "submit": "Register company",
       "haveAccount": "Already have an account?",
       "toLogin": "Sign in",
-      "privacyNote": "By registering you accept that your data is processed as described in the:",
-      "privacyLink": "Privacy policy"
+      "legalNote": "By registering you accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>."
     },
     "verify": {
       "title": "Confirm your email",
@@ -1084,6 +1083,45 @@
       "rights": {
         "title": "Your rights",
         "body": "Under Serbia's Law on Personal Data Protection and the GDPR you can ask for access to your data, correction, deletion, restricted processing and data portability, and you can object. Write to {{email}}. You can also complain to Serbia's Commissioner for Information of Public Importance and Personal Data Protection."
+      }
+    }
+  },
+  "terms": {
+    "title": "Terms of use",
+    "updated": "Last updated: {{date}}",
+    "intro": "These are the rules for using Lagerko, kept short and simple. By registering you accept them.",
+    "sections": {
+      "provider": {
+        "title": "Who provides the service",
+        "body": "Lagerko is made and run by {{controller}}, {{place}}, Serbia. For any question, write to {{email}}."
+      },
+      "beta": {
+        "title": "Beta, without warranty",
+        "body": "Lagerko is in beta. We work to keep it accurate and running, but we don't guarantee it will always be available or free of errors. To the extent the law allows, we are not liable for lost profit or other damage caused by downtime or an error in the app."
+      },
+      "price": {
+        "title": "Price",
+        "body": "Lagerko is free while the beta lasts. Before any charge you get the exact price by email and choose whether to continue. Nothing is charged without your consent."
+      },
+      "data": {
+        "title": "Your data belongs to your company",
+        "body": "Everything you enter or import (items, prices, stock, movements, orders) belongs to your company. We use it only to provide the service, as described in the Privacy policy."
+      },
+      "export": {
+        "title": "Exporting your data",
+        "body": "You can get your company's data at any time: write to {{email}} and we'll send it to you as a CSV file, which opens in Excel."
+      },
+      "deletion": {
+        "title": "Deleting your account and data",
+        "body": "You can have your account and all of your company's data deleted at any time: write to {{email}} from your account's address. We delete it within 30 days of the request. After that it may remain in backups for up to 30 more days, and is then deleted from there too."
+      },
+      "use": {
+        "title": "Acceptable use",
+        "body": "Don't use Lagerko for anything unlawful, don't try to reach other companies' data and don't overload the app on purpose. A company is responsible for its users and what they do in Lagerko. Keep your password to yourself."
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "body": "If we change these terms, we'll tell you by email before they take effect. These terms are governed by the law of the Republic of Serbia."
       }
     }
   }

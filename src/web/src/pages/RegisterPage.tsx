@@ -1,6 +1,6 @@
 import { Anchor, Button, Stack, Text, TextInput, Title } from '@mantine/core'
 import { type ChangeEvent, type SubmitEvent, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { fieldErrorMessages, formErrorMessage } from '../api/errors'
 import { useRegister } from '../api/generated/auth/auth'
@@ -71,10 +71,13 @@ export function RegisterPage() {
         )}
 
         <Text fz="xs" c="dimmed">
-          {t('auth.register.privacyNote')}{' '}
-          <Anchor component={Link} to="/privacy" target="_blank" fz="xs">
-            {t('auth.register.privacyLink')}
-          </Anchor>
+          <Trans
+            i18nKey="auth.register.legalNote"
+            components={{
+              terms: <Anchor component={Link} to="/terms" target="_blank" fz="xs" />,
+              privacy: <Anchor component={Link} to="/privacy" target="_blank" fz="xs" />,
+            }}
+          />
         </Text>
 
         <Button type="submit" fullWidth loading={register.isPending}>

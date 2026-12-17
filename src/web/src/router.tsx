@@ -26,11 +26,16 @@ export const routes: RouteObject[] = [
       },
     ],
   },
-  // The privacy policy is public, so it can be read before registering.
+  // The privacy policy and the terms of use are public, so they can be read before registering.
   {
     HydrateFallback: StartingUp,
     path: '/privacy',
     lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }),
+  },
+  {
+    HydrateFallback: StartingUp,
+    path: '/terms',
+    lazy: async () => ({ Component: (await import('./pages/TermsPage')).TermsPage }),
   },
   // The invitation and password reset links work signed in or not: both sign in as that link's user.
   {

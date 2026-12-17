@@ -43,6 +43,7 @@ landing/
 - registracija: `https://app.lagerko.com/register`
 - prijava: `https://app.lagerko.com/login`
 - privatnost: `https://app.lagerko.com/privacy`
+- uslovi korišćenja: `https://app.lagerko.com/terms`
 
 Kanonska adresa strane je `https://lagerko.com/`.
 
@@ -141,7 +142,7 @@ Dugme: Napravi besplatan nalog
 
 ### 10. Podnožje
 
-Logo, ko pravi Lagerko („Lagerko pravi Miljan Milojković, Niš”), kontakt email kao `mailto` link, Viber broj, Politika privatnosti, Prijava i godina. Kontakt je pravi, nikad izmišljen. PIB se ne navodi.
+Logo, ko pravi Lagerko („Lagerko pravi Miljan Milojković, Niš”), kontakt email kao `mailto` link, Viber broj, Kontakt (`mailto`), Politika privatnosti, Uslovi korišćenja, Prijava i godina. Kontakt je pravi, nikad izmišljen. PIB se ne navodi.
 
 ## Činjenice
 

@@ -83,8 +83,7 @@
       "submit": "Registruj firmu",
       "haveAccount": "Već imaš nalog?",
       "toLogin": "Prijavi se",
-      "privacyNote": "Registracijom prihvataš da se tvoji podaci obrađuju kako piše u dokumentu:",
-      "privacyLink": "Politika privatnosti"
+      "legalNote": "Registracijom prihvataš <terms>Uslove korišćenja</terms> i <privacy>Politiku privatnosti</privacy>."
     },
     "verify": {
       "title": "Potvrdi email",
@@ -1084,6 +1083,45 @@
       "rights": {
         "title": "Tvoja prava",
         "body": "Po Zakonu o zaštiti podataka o ličnosti i GDPR-u možeš da tražiš pristup podacima, ispravku, brisanje, ograničenje obrade, prenos podataka i da uložiš prigovor. Piši na {{email}}. Imaš pravo i na pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti."
+      }
+    }
+  },
+  "terms": {
+    "title": "Uslovi korišćenja",
+    "updated": "Poslednja izmena: {{date}}",
+    "intro": "Ovo su pravila za korišćenje Lagerka, kratko i jednostavno. Registracijom ih prihvataš.",
+    "sections": {
+      "provider": {
+        "title": "Ko pruža uslugu",
+        "body": "Lagerko pravi i održava {{controller}}, {{place}}. Za sva pitanja piši na {{email}}."
+      },
+      "beta": {
+        "title": "Beta, bez garancije",
+        "body": "Lagerko je u beta fazi. Trudimo se da radi tačno i bez prekida, ali ne garantujemo da će uvek biti dostupan i bez grešaka. U meri u kojoj zakon dozvoljava, ne odgovaramo za izgubljenu zaradu ni drugu štetu zbog prekida rada ili greške u aplikaciji."
+      },
+      "price": {
+        "title": "Cena",
+        "body": "Dok traje beta, Lagerko je besplatan. Pre bilo kakve naplate dobijaš tačnu cenu emailom i biraš da li nastavljaš. Bez tvoje saglasnosti ništa se ne naplaćuje."
+      },
+      "data": {
+        "title": "Podaci pripadaju firmi",
+        "body": "Sve što uneseš ili uvezeš (artikli, cene, stanje, kretanja, porudžbine) pripada tvojoj firmi. Koristimo te podatke samo da bismo ti pružili uslugu, kako piše u Politici privatnosti."
+      },
+      "export": {
+        "title": "Izvoz podataka",
+        "body": "Podatke svoje firme možeš da dobiješ kad god hoćeš: piši na {{email}} i poslaćemo ti ih u CSV fajlu, koji se otvara u Excelu."
+      },
+      "deletion": {
+        "title": "Brisanje naloga i podataka",
+        "body": "Nalog i sve podatke firme možeš da obrišeš kad god hoćeš: piši na {{email}} sa adrese svog naloga. Brišemo ih u roku od 30 dana od zahteva. Posle toga mogu ostati u backupu još najviše 30 dana, pa se brišu i odatle."
+      },
+      "use": {
+        "title": "Pravila korišćenja",
+        "body": "Ne koristi Lagerko za nešto nezakonito, ne pokušavaj da pristupiš tuđim podacima i ne opterećuj aplikaciju namerno. Firma odgovara za svoje korisnike i ono što rade u Lagerku. Lozinku čuvaj samo za sebe."
+      },
+      "changes": {
+        "title": "Izmene uslova",
+        "body": "Ako promenimo ove uslove, javićemo ti emailom pre nego što počnu da važe. Na ove uslove primenjuje se pravo Republike Srbije."
       }
     }
   }

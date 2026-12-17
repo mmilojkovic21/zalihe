@@ -57,4 +57,13 @@ describe('RegisterPage', () => {
       language: 'en',
     })
   })
+
+  it('Render_Always_LinksTheTermsAndThePrivacyPolicy', async () => {
+    // Act
+    await renderPage(<RegisterPage />, '/register')
+
+    // Assert
+    expect(screen.getByRole('link', { name: 'Uslove korišćenja' })).toHaveAttribute('href', '/terms')
+    expect(screen.getByRole('link', { name: 'Politiku privatnosti' })).toHaveAttribute('href', '/privacy')
+  })
 })
