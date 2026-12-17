@@ -123,10 +123,15 @@ Otvaraju se preko `<details>`, bez JavaScripta.
 
 - **Radi li bez web prodavnice?** Radi. Artikle možeš da uneseš ručno ili uvezeš iz CSV fajla.
 - **Radi li sa Shopify-jem?** Još ne. Za sada se povezuje samo WooCommerce.
+- **Šta Lagerko menja u mojoj prodavnici?** Samo stanje povezanih proizvoda i varijacija, i za njih uključuje „Upravljaj zalihama”. Dodaje i 2 webhooka za nove i promenjene porudžbine. Cene, nazive, opise, slike i porudžbine ne dira. (Proveriti u `WooCommerceClient` pre izmene.)
+- **Koje stanje važi kad prvi put povežem prodavnicu?** Nov artikal uzima stanje iz prodavnice. Ako artikal sa istim SKU već postoji u Lagerku, važi stanje iz Lagerka i šalje se u prodavnicu. (Proveriti u `ProductImportService` pre izmene.)
+- **Mogu li da prodajem iz lokala sa telefona?** Možeš: ručna porudžbina u browseru na telefonu, artikal po nazivu, šifri ili bar-kodu, skeniranje bar-koda kamerom.
+- **Može li više lokacija ili magacina?** Još ne, u planu je. Ako ti treba, javi mi.
 - **Mogu li da koristim Lagerko umesto kase ili knjigovodstva?** Ne. Lagerko vodi robu. Ne izdaje fiskalne račune i nije knjigovodstveni program.
 - **Čuvate li podatke mojih kupaca?** Ne. Iz porudžbina uzimamo ono što je potrebno za stanje, bez imena, adrese, telefona i emaila kupca.
 - **Šta ako Lagerko privremeno ne radi?** Prodavnica nastavlja da radi, jer WooCommerce sam smanjuje stanje. Lagerko posle preuzme ono što je propustio.
 - **Da li radi na telefonu?** Radi u browseru na računaru i telefonu. Posebna mobilna aplikacija još ne postoji.
+- **Možeš li da mi pomogneš oko povezivanja?** Mogu. Ako želiš, povezaću ti prodavnicu ja, za 15 minuta. Uz email i Viber.
 
 ### 9. Završni poziv
 
@@ -142,11 +147,11 @@ Logo, ko pravi Lagerko („Lagerko pravi Miljan Milojković, Niš”), kontakt e
 
 Sme da se tvrdi samo ono što aplikacija zaista radi.
 
-**Postoji:** povezivanje WooCommerce prodavnice, uvoz proizvoda i varijacija, automatsko skidanje sa stanja i vraćanje pri otkazivanju, slanje stanja u prodavnicu, ručne porudžbine, prijem robe, korekcije i popis, CSV uvoz, minimalne zalihe i email upozorenja, izveštaji, istorija, uloge (admin, menadžer, zaposleni), skrivanje nabavnih cena, srpski i engleski jezik, tamna i svetla tema.
+**Postoji:** povezivanje WooCommerce prodavnice, uvoz proizvoda i varijacija, automatsko skidanje sa stanja i vraćanje pri otkazivanju, slanje stanja u prodavnicu, ručne porudžbine, prijem robe, korekcije i popis, CSV uvoz, minimalne zalihe i email upozorenja, izveštaji, istorija, uloge (admin, menadžer, zaposleni), skrivanje nabavnih cena, prodaja iz lokala sa telefona (ručna porudžbina), skeniranje bar-koda kamerom, srpski i engleski jezik, tamna i svetla tema.
 
 **Ne obećavati:** Shopify, više magacina, mobilnu aplikaciju, fiskalizaciju, SEF i e-fakture, knjigovodstvo, čitanje faktura pomoću AI-ja, AI predviđanja, izvoz podataka, porudžbenice dobavljačima, lotove i rokove trajanja.
 
-**Skeniranje barkoda** je za sada proba u brzoj pretrazi. Ne ističe se kao gotova funkcija.
+**Skeniranje barkoda** kamerom telefona radi u brzoj pretrazi i sme da se pominje (vlasnik projekta potvrdio). Ručna porudžbina ga za sada nema, već traži artikal po nazivu, šifri ili bar-kodu.
 
 **Nikad ne izmišljati:** izjave korisnika, ocene, broj korisnika, logotipe klijenata, procente uštede ni „već koristi X firmi”.
 
