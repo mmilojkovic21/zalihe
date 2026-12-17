@@ -134,7 +134,7 @@ Dugme: Napravi besplatan nalog
 
 ### 10. Podnožje
 
-Logo, kontakt email, Politika privatnosti, Prijava i godina. Kontakt email je pravi, nikad izmišljen.
+Logo, ko pravi Lagerko („Lagerko pravi Miljan Milojković, Niš”), kontakt email kao `mailto` link, Viber broj, Politika privatnosti, Prijava i godina. Kontakt je pravi, nikad izmišljen. PIB se ne navodi.
 
 ## Činjenice
 
