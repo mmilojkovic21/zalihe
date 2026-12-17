@@ -131,6 +131,7 @@ Otvaraju se preko `<details>`, bez JavaScripta.
 - **Može li više lokacija ili magacina?** Još ne, u planu je. Ako ti treba, javi mi.
 - **Mogu li da koristim Lagerko umesto kase ili knjigovodstva?** Ne. Lagerko vodi robu. Ne izdaje fiskalne račune i nije knjigovodstveni program.
 - **Čuvate li podatke mojih kupaca?** Ne. Iz porudžbina uzimamo ono što je potrebno za stanje, bez imena, adrese, telefona i emaila kupca.
+- **Mogu li da izvezem podatke u Excel?** Možeš, kad god hoćeš: Izveštaji → „Izvezi u Excel”, artikli sa stanjem ili kretanja za period. Podaci su tvoji i nosiš ih ako odustaneš. (Izvoz mogu admin i menadžer; proveriti u `ExportsController` pre izmene.)
 - **Šta ako Lagerko privremeno ne radi?** Prodavnica nastavlja da radi, jer WooCommerce sam smanjuje stanje. Lagerko posle preuzme ono što je propustio.
 - **Da li radi na telefonu?** Radi u browseru na računaru i telefonu. Posebna mobilna aplikacija još ne postoji.
 - **Možeš li da mi pomogneš oko povezivanja?** Mogu. Ako želiš, povezaću ti prodavnicu ja, za 15 minuta. Uz email i Viber.
@@ -149,9 +150,9 @@ Logo, ko pravi Lagerko („Lagerko pravi Miljan Milojković, Niš”), kontakt e
 
 Sme da se tvrdi samo ono što aplikacija zaista radi.
 
-**Postoji:** povezivanje WooCommerce prodavnice, uvoz proizvoda i varijacija, automatsko skidanje sa stanja i vraćanje pri otkazivanju, slanje stanja u prodavnicu, ručne porudžbine, prijem robe, korekcije i popis, CSV uvoz, minimalne zalihe i email upozorenja, izveštaji, istorija, uloge (admin, menadžer, zaposleni), skrivanje nabavnih cena, prodaja iz lokala sa telefona (ručna porudžbina), skeniranje bar-koda kamerom, srpski i engleski jezik, tamna i svetla tema.
+**Postoji:** povezivanje WooCommerce prodavnice, uvoz proizvoda i varijacija, automatsko skidanje sa stanja i vraćanje pri otkazivanju, slanje stanja u prodavnicu, ručne porudžbine, prijem robe, korekcije i popis, CSV uvoz, izvoz artikala i kretanja u CSV za Excel, minimalne zalihe i email upozorenja, izveštaji, istorija, uloge (admin, menadžer, zaposleni), skrivanje nabavnih cena, prodaja iz lokala sa telefona (ručna porudžbina), skeniranje bar-koda kamerom, srpski i engleski jezik, tamna i svetla tema.
 
-**Ne obećavati:** Shopify, više magacina, mobilnu aplikaciju, fiskalizaciju, SEF i e-fakture, knjigovodstvo, čitanje faktura pomoću AI-ja, AI predviđanja, izvoz podataka, porudžbenice dobavljačima, lotove i rokove trajanja.
+**Ne obećavati:** Shopify, više magacina, mobilnu aplikaciju, fiskalizaciju, SEF i e-fakture, knjigovodstvo, čitanje faktura pomoću AI-ja, AI predviđanja, porudžbenice dobavljačima, lotove i rokove trajanja.
 
 **Skeniranje barkoda** kamerom telefona radi u brzoj pretrazi i sme da se pominje (vlasnik projekta potvrdio). Ručna porudžbina ga za sada nema, već traži artikal po nazivu, šifri ili bar-kodu.
 
