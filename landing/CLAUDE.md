@@ -67,7 +67,7 @@ Logo **lagerko**, a desno „Prijava” i primarno dugme „Napravi nalog”. Na
 - **Naslov:** Znaj koliko robe stvarno imaš.
 - **Podnaslov:** Sajt, Instagram, telefon i lokal na jednom mestu. Lagerko vodi stanje za svaki artikal i kaže ti šta treba da naručiš.
 - **Dugme:** Napravi besplatan nalog
-- **Ispod dugmeta:** Bez kartice. Prvih 10 firmi dobija osnivački popust.
+- **Ispod dugmeta:** Besplatno dok traje beta, bez kartice. Prvih 10 firmi dobija 50% popusta prve godine.
 - **Vizuelno:** mali živi prikaz umesto velike slike. Red artikla „Majica Nit · M · plava”, porudžbina stiže i iznad broja kratko iskoči `−2`, broj pređe sa `31` na `29`, a pored piše „Isto stanje je u prodavnici”. Pravi se u HTML-u i CSS-u, u tokenima ispod. Uz `prefers-reduced-motion` stoji mirno krajnje stanje.
 
 ### 2a. Excel scena
@@ -111,9 +111,9 @@ Ova sekcija se **ne objavljuje** dok ne postoji prava izjava prave prodavnice, s
 
 **Naslov:** Besplatno dok traje beta.
 
-Tekst: Probaj Lagerko na svojoj prodavnici bez kartice. Pre bilo kakve naplate znaćeš tačnu cenu, a prvih 10 firmi dobija osnivački popust.
+Tekst: Posle bete: od 2.490 RSD mesečno. Prvih 10 firmi dobija 50% popusta prve godine. Pre bilo kakve naplate dobijaš tačnu cenu i biraš da li nastavljaš.
 
-Iznosi planova se ne objavljuju dok ih vlasnik projekta ne potvrdi.
+Vlasnik projekta je potvrdio samo početnu cenu („od 2.490 RSD mesečno”) i popust za prvih 10 firmi. Ostali iznosi i planovi se ne objavljuju dok ih ne potvrdi.
 
 ### 8. Česta pitanja
 
