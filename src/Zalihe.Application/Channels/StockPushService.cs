@@ -72,9 +72,10 @@ public class StockPushService(
     public async Task<StockPushResult> PushAsync(Guid channelId, CancellationToken ct)
     {
         var channel = await db.SalesChannels.SingleOrDefaultAsync(c => c.Id == channelId, ct);
-        if (channel is null)
+        if (channel is null || channel.IsDisconnected)
         {
-            return new StockPushResult(0, 0, 0); // removed after the job was scheduled
+            // Gone, or disconnected: the marks stay, so connecting again sends the stock that changed meanwhile.
+            return new StockPushResult(0, 0, 0);
         }
 
         var changed = await db.ItemChannelMappings

@@ -77,7 +77,7 @@ public interface IAppDbContext
     /// </summary>
     Task<Guid?> FindShopAuthorizationTenantAsync(string tokenHash, CancellationToken ct);
 
-    /// <summary>Every company's shops, for background jobs that then work on each shop with its company set.</summary>
+    /// <summary>Every company's connected shops (not disconnected ones), for background jobs that then work on each shop with its company set.</summary>
     Task<IReadOnlyList<ChannelOwner>> ListAllChannelsAsync(CancellationToken ct);
 
     /// <summary>Every company, for background jobs that then work on each one with its company set.</summary>

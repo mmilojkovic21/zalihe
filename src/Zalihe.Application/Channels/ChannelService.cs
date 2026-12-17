@@ -31,6 +31,16 @@ public record ShopAuthorizationDto(Guid Id, string AuthorizeUrl);
 
 public record ShopAuthorizationResult(ShopAuthorizationDto? Authorization, IReadOnlyList<AppError> Errors);
 
+/// <summary>The outcome of cutting a shop's connection.</summary>
+/// <param name="WebhooksRemoved">
+/// False when the shop couldn't be reached to delete this application's webhooks; the connection is cut anyway,
+/// and the webhooks that stay are refused (the shop turns them off after a few failed deliveries).
+/// </param>
+public record ChannelDisconnectResult(SalesChannelDto? Channel, bool WebhooksRemoved, bool NotFound = false)
+{
+    public static ChannelDisconnectResult Missing { get; } = new(null, false, NotFound: true);
+}
+
 public record ChannelResult(SalesChannelDto? Channel, IReadOnlyList<AppError> Errors, bool NotFound = false)
 {
     public bool Succeeded => Channel is not null;
@@ -43,7 +53,8 @@ public record ChannelResult(SalesChannelDto? Channel, IReadOnlyList<AppError> Er
 /// <summary>
 /// Connecting online shops. The connection is checked against the shop before anything is
 /// saved, so a stored channel always had working credentials at the time it was saved. Every
-/// check also makes sure the shop sends its orders to this application (webhooks).
+/// check also makes sure the shop sends its orders to this application (webhooks). A disconnected
+/// shop stays as a channel, so connecting the same shop again keeps its links and order history.
 /// </summary>
 public class ChannelService(
     IAppDbContext db,
@@ -108,9 +119,9 @@ public class ChannelService(
             return new(null, [new AppError("channel.url_invalid", "baseUrl")]);
         }
 
-        if (await db.SalesChannels.AnyAsync(c => c.Type == SalesChannelType.WooCommerce, ct))
+        if ((await FindForConnectAsync(url, ct)).Error is { } error)
         {
-            return new(null, [new AppError("channel.already_connected")]);
+            return new(null, [new AppError(error)]);
         }
 
         // Only the latest attempt counts; earlier ones, with any keys they received, are dropped.
@@ -180,9 +191,15 @@ public class ChannelService(
     /// <summary>Saves the shop as a channel if the keys work; a used <paramref name="authorization"/> goes in the same save.</summary>
     private async Task<ChannelResult> ConnectAsync(string url, WooCommerceCredentials credentials, ShopAuthorization? authorization, CancellationToken ct)
     {
-        if (await db.SalesChannels.AnyAsync(c => c.Type == SalesChannelType.WooCommerce, ct))
+        var (existing, cannotConnect) = await FindForConnectAsync(url, ct);
+        if (cannotConnect is not null)
         {
-            return ChannelResult.Failed("channel.already_connected");
+            return ChannelResult.Failed(cannotConnect);
+        }
+
+        if (existing is not null)
+        {
+            return await ReconnectAsync(existing, credentials, authorization, ct);
         }
 
         // Created before the shop is called, because the webhooks point to the channel's ID; saved only if the shop accepts.
@@ -203,6 +220,67 @@ public class ChannelService(
         return new ChannelResult(ToDto(channel), []);
     }
 
+    /// <summary>
+    /// The company's WooCommerce channel, if any, and why a shop at <paramref name="url"/> can't be connected
+    /// now (null when it can): one shop per company in v1, and a disconnected one can only be connected again.
+    /// </summary>
+    private async Task<(SalesChannel? Existing, string? Error)> FindForConnectAsync(string url, CancellationToken ct)
+    {
+        var existing = await db.SalesChannels.SingleOrDefaultAsync(c => c.Type == SalesChannelType.WooCommerce, ct);
+        if (existing is null) return (null, null);
+        if (!existing.IsDisconnected) return (existing, "channel.already_connected");
+        return existing.BaseUrl == url ? (existing, null) : (existing, "channel.other_shop_disconnected");
+    }
+
+    /// <summary>Connects a disconnected shop again with new keys, once they work; its links, orders and last sync time stay.</summary>
+    private async Task<ChannelResult> ReconnectAsync(SalesChannel channel, WooCommerceCredentials credentials, ShopAuthorization? authorization,
+        CancellationToken ct)
+    {
+        var webhookSecret = NewWebhookSecret();
+        if (await SetUpShopAsync(channel, credentials, webhookSecret, ct) is { } error)
+        {
+            return ChannelResult.Failed(error);
+        }
+
+        channel.ReplaceCredentials(protector.Protect(JsonSerializer.Serialize(credentials)), protector.Protect(webhookSecret));
+        if (authorization is not null) db.ShopAuthorizations.Remove(authorization);
+        await db.SaveChangesAsync(ct);
+        return new ChannelResult(ToDto(channel), []);
+    }
+
+    /// <summary>
+    /// Cuts the shop's connection: deletes this application's webhooks in the shop, then the stored keys,
+    /// and stops syncing and sending stock. Stock, movements, links and order history stay. The connection
+    /// is cut even when the shop can't be reached, since the keys are what the user wants gone.
+    /// </summary>
+    public async Task<ChannelDisconnectResult> DisconnectAsync(Guid channelId, CancellationToken ct)
+    {
+        var channel = await db.SalesChannels.SingleOrDefaultAsync(c => c.Id == channelId, ct);
+        if (channel is null)
+        {
+            return ChannelDisconnectResult.Missing;
+        }
+
+        if (channel.IsDisconnected)
+        {
+            return new ChannelDisconnectResult(ToDto(channel), WebhooksRemoved: true);
+        }
+
+        var webhooksRemoved = true;
+        try
+        {
+            await channels.Create(channel, protector).RemoveWebhooksAsync(webhooks.WooCommerceDeliveryUrl(channel.Id), ct);
+        }
+        catch (Exception e) when (e is SalesChannelException or CryptographicException)
+        {
+            webhooksRemoved = false; // shop unreachable, keys revoked, or keys no longer readable
+        }
+
+        channel.Disconnect();
+        await db.SaveChangesAsync(ct);
+        return new ChannelDisconnectResult(ToDto(channel), webhooksRemoved);
+    }
+
     /// <summary>Contacts the shop again with the stored credentials and records the outcome.</summary>
     public async Task<ChannelResult> RecheckAsync(Guid channelId, CancellationToken ct)
     {
@@ -212,8 +290,13 @@ public class ChannelService(
             return ChannelResult.Missing;
         }
 
-        var credentials = JsonSerializer.Deserialize<WooCommerceCredentials>(protector.Unprotect(channel.EncryptedCredentials))!;
-        if (await SetUpShopAsync(channel, credentials, protector.Unprotect(channel.EncryptedWebhookSecret), ct) is { } error) channel.MarkFailed(error, timeProvider.GetUtcNow());
+        if (channel is not { EncryptedCredentials: { } encryptedCredentials, EncryptedWebhookSecret: { } encryptedSecret })
+        {
+            return ChannelResult.Failed("channel.disconnected");
+        }
+
+        var credentials = JsonSerializer.Deserialize<WooCommerceCredentials>(protector.Unprotect(encryptedCredentials))!;
+        if (await SetUpShopAsync(channel, credentials, protector.Unprotect(encryptedSecret), ct) is { } error) channel.MarkFailed(error, timeProvider.GetUtcNow());
         else channel.MarkConnected();
 
         await db.SaveChangesAsync(ct);

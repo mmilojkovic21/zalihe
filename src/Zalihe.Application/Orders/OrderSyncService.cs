@@ -36,9 +36,9 @@ public class OrderSyncService(
     public async Task<OrderSyncResult> SyncAsync(Guid channelId, CancellationToken ct)
     {
         var channel = await db.SalesChannels.SingleOrDefaultAsync(c => c.Id == channelId, ct);
-        if (channel is null)
+        if (channel is null || channel.IsDisconnected)
         {
-            return new OrderSyncResult(0, 0); // removed after the job was scheduled
+            return new OrderSyncResult(0, 0); // gone or disconnected after the job was scheduled
         }
 
         var startedAt = timeProvider.GetUtcNow();

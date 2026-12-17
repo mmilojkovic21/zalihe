@@ -252,7 +252,9 @@
       "product_item_linked": "Artikal sa ovom šifrom je već povezan sa drugim proizvodom iz prodavnice.",
       "too_many_products": "Prodavnica ima više od {{max}} proizvoda, što uvoz za sada ne podržava.",
       "authorization_pending": "Prodavnica još nije poslala ključeve. Odobri pristup u prodavnici, pa pokušaj ponovo.",
-      "authorization_expired": "Povezivanje je isteklo. Počni ispočetka."
+      "authorization_expired": "Povezivanje je isteklo. Počni ispočetka.",
+      "disconnected": "Veza sa prodavnicom je prekinuta. Prvo je ponovo poveži.",
+      "other_shop_disconnected": "Lagerko čuva podatke ranije prodavnice čija je veza prekinuta. Za sada možeš ponovo da povežeš samo tu prodavnicu."
     },
     "invitation": {
       "invalid": "Poziv ne važi: link je već iskorišćen, opozvan ili je istekao.",
@@ -599,7 +601,8 @@
     "status": {
       "connected": "Povezano",
       "error": "Veza ne radi",
-      "checking": "Proveravam vezu…"
+      "checking": "Proveravam vezu…",
+      "disconnected": "Veza prekinuta"
     },
     "form": {
       "baseUrl": "Adresa prodavnice",
@@ -647,12 +650,18 @@
       "check": "Proveri vezu",
       "replaceKeys": "Promeni ključeve",
       "importProducts": "Uvezi proizvode",
-      "failingSince": "Ne radi od {{date}}"
+      "failingSince": "Ne radi od {{date}}",
+      "disconnect": "Prekini vezu sa prodavnicom",
+      "disconnectedInfo": "Lagerko više ne prima porudžbine iz ove prodavnice i ne šalje joj stanje. Povezani proizvodi i istorija porudžbina su sačuvani.",
+      "reconnect": "Ponovo poveži",
+      "reconnectWithKeys": "Poveži ključevima",
+      "webhooksStayed": "Prodavnica nije odgovorila, pa su webhookovi Lagerka možda ostali u njoj. Obriši ih u WooCommerce-u: Podešavanja → Napredno → Webhooks."
     },
     "replace": {
       "title": "Promeni ključeve",
       "hint": "Napravi nove ključeve u WooCommerce-u (Podešavanja → Napredno → REST API, dozvole „Čitanje/Pisanje”). Čuvamo ih samo ako prodavnica prihvati nove ključeve.",
-      "submit": "Sačuvaj ključeve"
+      "submit": "Sačuvaj ključeve",
+      "reconnectTitle": "Ponovo poveži ključevima"
     },
     "import": {
       "title": "Uvoz proizvoda iz prodavnice",
@@ -732,6 +741,13 @@
       "pending_one": "{{count}} proizvod čeka slanje",
       "pending_few": "{{count}} proizvoda čekaju slanje",
       "pending_other": "{{count}} proizvoda čeka slanje"
+    },
+    "disconnect": {
+      "title": "Prekinuti vezu sa prodavnicom?",
+      "body": "Lagerko će obrisati svoje webhookove u prodavnici i sačuvane API ključeve. Porudžbine sa sajta više neće skidati robu sa stanja, a novo stanje se neće slati u prodavnicu.",
+      "kept": "Stanje, istorija, povezani proizvodi i porudžbine ostaju. Kad ponovo povežeš istu prodavnicu, Lagerko preuzme porudžbine iz perioda prekida i nastavi gde je stao.",
+      "keyNote": "API ključ ostaje u WooCommerce-u. Ako želiš, obriši ga u: Podešavanja → Napredno → REST API.",
+      "submit": "Prekini vezu"
     }
   },
   "reports": {

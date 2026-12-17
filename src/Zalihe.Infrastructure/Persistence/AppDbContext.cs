@@ -409,6 +409,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public async Task<IReadOnlyList<ChannelOwner>> ListAllChannelsAsync(CancellationToken ct) =>
         await SalesChannels
             .IgnoreQueryFilters()
+            .Where(c => c.Status != SalesChannelStatus.Disconnected)
             .OrderBy(c => c.Id)
             .Select(c => new ChannelOwner(c.TenantId, c.Id))
             .ToListAsync(ct);

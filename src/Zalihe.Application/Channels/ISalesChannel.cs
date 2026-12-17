@@ -26,6 +26,13 @@ public interface ISalesChannel
     Task EnsureWebhooksAsync(string deliveryUrl, string secret, CancellationToken ct);
 
     /// <summary>
+    /// Deletes this application's webhooks for the channel at <paramref name="deliveryUrl"/>, also ones left on
+    /// an earlier address of the application; other webhooks of the shop stay. Throws <see cref="SalesChannelException"/>
+    /// when the shop can't be reached or refuses.
+    /// </summary>
+    Task RemoveWebhooksAsync(string deliveryUrl, CancellationToken ct);
+
+    /// <summary>
     /// Orders the shop changed after <paramref name="since"/> (by the shop's clock), oldest change first,
     /// in every status except deleted. Orders that can't be read are left out, as they are in webhooks.
     /// </summary>

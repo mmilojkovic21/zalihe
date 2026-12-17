@@ -45,12 +45,14 @@ public class WebhookService(
     public async Task<WebhookOutcome> ReceiveAsync(Guid channelId, string? topic, string? signature, byte[] body, CancellationToken ct)
     {
         var channel = await db.SalesChannels.AsNoTracking().SingleOrDefaultAsync(c => c.Id == channelId, ct);
-        if (channel is null)
+        // A disconnected shop has no secret to check against. Its webhooks, if deleting them failed, get the
+        // same answer as an unknown channel, and the shop turns them off after a few failed deliveries.
+        if (channel is not { EncryptedWebhookSecret: { } encryptedSecret })
         {
             return WebhookOutcome.NotFound;
         }
 
-        if (!IsSignedBy(protector.Unprotect(channel.EncryptedWebhookSecret), body, signature))
+        if (!IsSignedBy(protector.Unprotect(encryptedSecret), body, signature))
         {
             return WebhookOutcome.InvalidSignature;
         }

@@ -25,6 +25,7 @@ export * from './createReceiptLineRequest';
 export * from './createReceiptRequest';
 export * from './currentUserResponse';
 export * from './dashboardDto';
+export * from './disconnectChannelResponse';
 export * from './feedbackKind';
 export * from './feedbackPrompt';
 export * from './feedbackStatus';

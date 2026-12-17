@@ -18,6 +18,13 @@ const channel = {
   createdAt: '2026-10-02T08:00:00Z',
 }
 
+const disconnectedChannel = { ...channel, status: 'disconnected' }
+
+const summary = {
+  status: 200,
+  body: { linkedProducts: 2, ordersWithUnlinked: 0, lastOrderAt: null, lastOrderNumber: null, pendingStock: 0 },
+}
+
 const failed = (code: string, field: string | null = null) => ({
   status: 400,
   body: { status: 400, code: 'validation.failed', errors: [{ code, field }] },
@@ -269,5 +276,136 @@ describe('ChannelsPage', () => {
     expect(await screen.findByText(/Prodavnicu povezuje administrator firme/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Poveži prodavnicu' })).not.toBeInTheDocument()
   })
-})
 
+  it('Disconnect_Confirmed_SendsItAndShowsTheShopAsDisconnected', async () => {
+    // Arrange
+    const fetchMock = mockApi({
+      'GET /api/channels/c1/summary': summary,
+      'GET /api/channels': { status: 200, body: [channel] },
+      'POST /api/channels/c1/disconnect': { status: 200, body: { channel: disconnectedChannel, webhooksRemoved: true } },
+    })
+    await renderPage(<ChannelsPage />, '/channels')
+    await userEvent.click(await screen.findByRole('button', { name: 'Prekini vezu sa prodavnicom' }))
+    expect(await screen.findByRole('dialog', { name: 'Prekinuti vezu sa prodavnicom?' })).toBeInTheDocument()
+
+    // Act
+    await userEvent.click(screen.getByRole('button', { name: 'Prekini vezu' }))
+
+    // Assert
+    expect(await screen.findByText('Veza prekinuta')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText(/Povezani proizvodi i istorija porudžbina su sačuvani/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ponovo poveži' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Uvezi proizvode' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/webhookovi Lagerka možda ostali/)).not.toBeInTheDocument()
+    expect(fetchMock.mock.calls.filter(([url, init]) => url === '/api/channels/c1/disconnect' && init?.method === 'POST')).toHaveLength(1)
+  })
+
+  it('Disconnect_ShopUnreachable_SaysWhereToDeleteTheWebhooks', async () => {
+    // Arrange
+    mockApi({
+      'GET /api/channels/c1/summary': summary,
+      'GET /api/channels': { status: 200, body: [channel] },
+      'POST /api/channels/c1/disconnect': { status: 200, body: { channel: disconnectedChannel, webhooksRemoved: false } },
+    })
+    await renderPage(<ChannelsPage />, '/channels')
+    await userEvent.click(await screen.findByRole('button', { name: 'Prekini vezu sa prodavnicom' }))
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: 'Prekini vezu' }))
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent('Podešavanja → Napredno → Webhooks')
+  })
+
+  it('Disconnect_Canceled_LeavesTheShopConnected', async () => {
+    // Arrange
+    const fetchMock = mockApi({
+      'GET /api/channels/c1/summary': summary,
+      'GET /api/channels': { status: 200, body: [channel] },
+    })
+    await renderPage(<ChannelsPage />, '/channels')
+    await userEvent.click(await screen.findByRole('button', { name: 'Prekini vezu sa prodavnicom' }))
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: 'Otkaži' }))
+
+    // Assert
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getByText('Povezano')).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
+  })
+
+  it('Reconnect_DisconnectedShop_StartsApprovalForTheSameAddress', async () => {
+    // Arrange
+    const fetchMock = mockApi({
+      'GET /api/channels/c1/summary': summary,
+      'GET /api/channels': { status: 200, body: [disconnectedChannel] },
+      'POST /api/channels/woocommerce/authorizations': {
+        status: 200,
+        body: { id: 'a1', authorizeUrl: 'https://zrno.rs/wc-auth/v1/authorize?app_name=Lagerko' },
+      },
+    })
+    await renderPage(<ChannelsPage />, '/channels')
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: 'Ponovo poveži' }))
+
+    // Assert
+    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('https://zrno.rs/wc-auth/v1/authorize?app_name=Lagerko'))
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+    expect(JSON.parse(post?.[1]?.body as string)).toEqual({ baseUrl: 'https://zrno.rs' })
+  })
+
+  it('Reconnect_WithKeys_OpensTheKeysFormTitledForConnectingAgain', async () => {
+    // Arrange
+    mockApi({
+      'GET /api/channels/c1/summary': summary,
+      'GET /api/channels': { status: 200, body: [disconnectedChannel] },
+    })
+    await renderPage(<ChannelsPage />, '/channels')
+
+    // Act
+    await userEvent.click(await screen.findByRole('button', { name: 'Poveži ključevima' }))
+
+    // Assert
+    expect(await screen.findByRole('dialog', { name: 'Ponovo poveži ključevima' })).toBeInTheDocument()
+  })
+
+  it('Return_ShopAlreadyListedAsDisconnected_CompletesTheReconnect', async () => {
+    // Arrange: the list isn't empty, yet the return from the shop's approval page must still be completed.
+    let connected = false
+    const fetchMock = mockApi({
+      'GET /api/channels/c1/summary': summary,
+      'GET /api/channels': () => ({ status: 200, body: [connected ? channel : disconnectedChannel] }),
+      'POST /api/channels/woocommerce/authorizations/a1/complete': () => {
+        connected = true
+        return { status: 201, body: channel }
+      },
+    })
+
+    // Act
+    const { router } = await renderRoutes([{ path: '/channels', element: <ChannelsPage /> }], '/channels?authorization=a1&success=1')
+
+    // Assert
+    expect(await screen.findByText('Povezano')).toBeInTheDocument()
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1)
+    expect(router.state.location.search).toBe('')
+  })
+
+  it('Render_Manager_CanCheckButNotDisconnect', async () => {
+    // Arrange
+    mockApi({
+      'GET /api/auth/me': { status: 200, body: { ...testUser, role: 'manager' } },
+      'GET /api/channels/c1/summary': summary,
+      'GET /api/channels': { status: 200, body: [channel] },
+    })
+
+    // Act
+    await renderPage(<ChannelsPage />, '/channels')
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'Proveri vezu' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Prekini vezu sa prodavnicom' })).not.toBeInTheDocument()
+  })
+})

@@ -208,4 +208,75 @@ public class SalesChannelTests
         // Assert
         turning.ShouldBeFalse();
     }
+
+    [Fact]
+    public void Disconnect_FailingChannel_ForgetsKeysAndErrorButKeepsLastSync()
+    {
+        // Arrange
+        var channel = Create();
+        channel.MarkSynced(Now);
+        channel.MarkFailed("channel.unauthorized", Now);
+
+        // Act
+        channel.Disconnect();
+
+        // Assert
+        channel.Status.ShouldBe(SalesChannelStatus.Disconnected);
+        channel.IsDisconnected.ShouldBeTrue();
+        channel.EncryptedCredentials.ShouldBeNull();
+        channel.EncryptedWebhookSecret.ShouldBeNull();
+        channel.LastErrorCode.ShouldBeNull();
+        channel.FailingSince.ShouldBeNull();
+        channel.NeedsErrorEmail.ShouldBeFalse();
+        channel.LastSyncedAt.ShouldBe(Now);
+    }
+
+    [Fact]
+    public void RecordFailure_AfterDisconnect_StaysDisconnectedWithoutError()
+    {
+        // Arrange: a sync that started before the disconnect fails after it.
+        var channel = Create();
+        channel.Disconnect();
+
+        // Act
+        var turning = channel.RecordFailure("channel.unreachable", Now + SalesChannel.ErrorAfter);
+        channel.MarkFailed("channel.unreachable", Now + SalesChannel.ErrorAfter);
+
+        // Assert
+        turning.ShouldBeFalse();
+        channel.Status.ShouldBe(SalesChannelStatus.Disconnected);
+        channel.LastErrorCode.ShouldBeNull();
+    }
+
+    [Fact]
+    public void MarkConnected_AfterDisconnect_StaysDisconnected()
+    {
+        // Arrange: a sync that started before the disconnect succeeds after it.
+        var channel = Create();
+        channel.Disconnect();
+
+        // Act
+        channel.MarkConnected();
+
+        // Assert
+        channel.Status.ShouldBe(SalesChannelStatus.Disconnected);
+    }
+
+    [Fact]
+    public void ReplaceCredentials_AfterDisconnect_ConnectsAgainWithTheNewKeys()
+    {
+        // Arrange
+        var channel = Create();
+        channel.MarkSynced(Now);
+        channel.Disconnect();
+
+        // Act
+        channel.ReplaceCredentials("enc-new-credentials", "enc-new-secret");
+
+        // Assert
+        channel.Status.ShouldBe(SalesChannelStatus.Connected);
+        channel.EncryptedCredentials.ShouldBe("enc-new-credentials");
+        channel.EncryptedWebhookSecret.ShouldBe("enc-new-secret");
+        channel.LastSyncedAt.ShouldBe(Now);
+    }
 }

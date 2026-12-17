@@ -92,6 +92,23 @@ public class WooCommerceClient(HttpClient http, string baseUrl, WooCommerceCrede
         }
     }
 
+    public async Task RemoveWebhooksAsync(string deliveryUrl, CancellationToken ct)
+    {
+        // Read all first: deleting while paging would shift the pages.
+        var channelPath = new Uri(deliveryUrl).AbsolutePath;
+        var ours = new List<JsonElement>();
+        await foreach (var webhook in PagesAsync("webhooks?_fields=id,delivery_url", ct))
+        {
+            var url = Text(webhook, "delivery_url");
+            if (url == deliveryUrl || IsOldAddress(url, deliveryUrl, channelPath)) ours.Add(webhook);
+        }
+
+        foreach (var webhook in ours)
+        {
+            using var _ = await SendAsync(HttpMethod.Delete, $"webhooks/{Id(webhook)}?force=true", ct);
+        }
+    }
+
     private static bool IsOldAddress(string? url, string deliveryUrl, string channelPath) =>
         url != deliveryUrl && Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.AbsolutePath == channelPath;
 

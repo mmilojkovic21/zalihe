@@ -3488,6 +3488,77 @@
         }
       }
     },
+    "/api/channels/{id}/disconnect": {
+      "post": {
+        "tags": [
+          "Channels"
+        ],
+        "operationId": "DisconnectChannel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisconnectChannelResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisconnectChannelResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisconnectChannelResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/channels/{id}/products/preview": {
       "get": {
         "tags": [
@@ -5401,6 +5472,21 @@
           },
           "setup": {
             "$ref": "#/components/schemas/SetupDto"
+          }
+        }
+      },
+      "DisconnectChannelResponse": {
+        "required": [
+          "channel",
+          "webhooksRemoved"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/SalesChannelDto"
+          },
+          "webhooksRemoved": {
+            "type": "boolean"
           }
         }
       },
@@ -7421,7 +7507,8 @@
       "SalesChannelStatus": {
         "enum": [
           "connected",
-          "error"
+          "error",
+          "disconnected"
         ]
       },
       "SalesChannelType": {

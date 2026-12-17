@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Zalihe.Application.Common;
+using Zalihe.Domain.Channels;
 using Zalihe.Infrastructure.Persistence;
 
 namespace Zalihe.Infrastructure.Platform;
@@ -39,7 +40,7 @@ public class PlatformStatsService(AppDbContext db, IOptions<PlatformOptions> opt
             await companies.CountAsync(ct),
             await companies.CountAsync(t => t.CreatedAt >= since, ct),
             await companies.CountAsync(t => movements.Any(m => m.TenantId == t.Id && m.OccurredAt >= since), ct),
-            await companies.CountAsync(t => channels.Any(c => c.TenantId == t.Id), ct));
+            await companies.CountAsync(t => channels.Any(c => c.TenantId == t.Id && c.Status != SalesChannelStatus.Disconnected), ct));
     }
 
     /// <summary>All companies, newest first; searchable by name.</summary>
@@ -68,7 +69,7 @@ public class PlatformStatsService(AppDbContext db, IOptions<PlatformOptions> opt
                 t.Name,
                 t.CreatedAt,
                 items.Count(i => i.TenantId == t.Id && i.IsActive),
-                channels.Any(c => c.TenantId == t.Id),
+                channels.Any(c => c.TenantId == t.Id && c.Status != SalesChannelStatus.Disconnected),
                 movements.Where(m => m.TenantId == t.Id).Max(m => (DateTimeOffset?)m.OccurredAt),
                 own.Contains(t.Id)))
             .ToListAsync(ct);

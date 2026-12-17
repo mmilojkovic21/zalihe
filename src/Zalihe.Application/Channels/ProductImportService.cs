@@ -155,6 +155,7 @@ public class ProductImportService(
         // The tenant filter makes another company's shop "not found".
         var channel = await db.SalesChannels.SingleOrDefaultAsync(c => c.Id == channelId, ct);
         if (channel is null) return ProductImportResult<ShopProducts>.Missing;
+        if (channel.IsDisconnected) return new(null, new AppError("channel.disconnected"));
 
         IReadOnlyList<ExternalProduct> products;
         try

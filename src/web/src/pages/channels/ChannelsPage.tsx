@@ -22,6 +22,7 @@ import { leaveTo } from '../../lib/navigation'
 import { useLoadingDisplay } from '../../lib/useLoadingDisplay'
 import { ChannelStatus } from './ChannelStatus'
 import { ChannelSummary } from './ChannelSummary'
+import { DisconnectModal } from './DisconnectModal'
 import { KeyFields } from './KeyFields'
 import { emptyKeys, type Keys } from './keys'
 import { ReplaceKeysModal } from './ReplaceKeysModal'
@@ -50,6 +51,9 @@ export function ChannelsPage() {
         display === 'loader' && <PageLoader />
       ) : channels.isError ? (
         <Text role="alert">{formErrorMessage(t, channels.error)}</Text>
+      ) : authorizationId && can.manageCompany ? (
+        // Also when the shop is already listed: connecting a disconnected shop again comes back here too.
+        <AuthorizationReturn id={authorizationId} approved={params.get('success') === '1'} />
       ) : channels.data.length === 0 ? (
         !can.manageCompany ? (
           <Box maw={640}>
@@ -59,8 +63,6 @@ export function ChannelsPage() {
               </Text>
             </Section>
           </Box>
-        ) : authorizationId ? (
-          <AuthorizationReturn id={authorizationId} approved={params.get('success') === '1'} />
         ) : (
           <Connect />
         )
@@ -310,7 +312,14 @@ function ChannelCard({ channel }: { channel: SalesChannelDto }) {
   const can = usePermissions()
   const queryClient = useQueryClient()
   const [keysOpened, { open: openKeys, close: closeKeys }] = useDisclosure()
+  const [disconnectOpened, { open: openDisconnect, close: closeDisconnect }] = useDisclosure()
   const [checkedAt, setCheckedAt] = useState<Date | null>(null)
+  // Set right after cutting the connection when the shop couldn't be reached to delete its webhooks.
+  const [webhooksStayed, setWebhooksStayed] = useState(false)
+  const reconnect = useStartWooCommerceAuthorization({
+    mutation: { onSuccess: (authorization) => leaveTo(authorization.authorizeUrl) },
+  })
+  const disconnected = channel.status === 'disconnected'
   const check = useCheckChannel({
     mutation: {
       onSuccess: (updated) => {
@@ -323,6 +332,7 @@ function ChannelCard({ channel }: { channel: SalesChannelDto }) {
   })
   const host = new URL(channel.baseUrl).host
   const checkError = formErrorMessage(t, check.error)
+  const reconnectError = formErrorMessage(t, reconnect.error)
 
   return (
     <Section title={t(`channels.types.${channel.type}`)}>
@@ -331,9 +341,11 @@ function ChannelCard({ channel }: { channel: SalesChannelDto }) {
           <Anchor href={channel.baseUrl} target="_blank" rel="noreferrer" fz="lg" fw={500} c="var(--z-text)">
             {host}
           </Anchor>
-          <Text fz="xs" c="dimmed">
-            {t('channels.card.connectedSince', { date: formatDateTime(channel.createdAt, i18n.language) })}
-          </Text>
+          {!disconnected && (
+            <Text fz="xs" c="dimmed">
+              {t('channels.card.connectedSince', { date: formatDateTime(channel.createdAt, i18n.language) })}
+            </Text>
+          )}
         </Stack>
 
         <Stack gap={6}>
@@ -358,31 +370,74 @@ function ChannelCard({ channel }: { channel: SalesChannelDto }) {
               {checkError}
             </Text>
           )}
+          {disconnected && (
+            <Text fz="sm" c="var(--z-text-2)">
+              {t('channels.card.disconnectedInfo')}
+            </Text>
+          )}
+          {disconnected && webhooksStayed && (
+            <Text role="alert" fz="sm" c="var(--z-status-low)">
+              {t('channels.card.webhooksStayed')}
+            </Text>
+          )}
         </Stack>
 
         <ChannelSummary channelId={channel.id} />
 
-        {can.manage && (
-          <Group gap="sm" className="z-phone-stack">
-            <Button component={Link} to={`/channels/${channel.id}/import`}>
-              {t('channels.card.importProducts')}
-            </Button>
-            <Button variant="default" loading={check.isPending} onClick={() => check.mutate({ id: channel.id })}>
-              {t('channels.card.check')}
-            </Button>
-            {can.manageCompany && (
-              <Button variant="default" onClick={openKeys}>
-                {t('channels.card.replaceKeys')}
-              </Button>
+        {disconnected
+          ? can.manageCompany && (
+              <Stack gap="sm">
+                <Group gap="sm" className="z-phone-stack">
+                  {/* Stays busy after success, while the browser is on its way to the shop. */}
+                  <Button
+                    loading={reconnect.isPending || reconnect.isSuccess}
+                    onClick={() => reconnect.mutate({ data: { baseUrl: channel.baseUrl } })}
+                  >
+                    {t('channels.card.reconnect')}
+                  </Button>
+                  <Button variant="default" onClick={openKeys}>
+                    {t('channels.card.reconnectWithKeys')}
+                  </Button>
+                </Group>
+                {reconnectError && (
+                  <Text role="alert" c="var(--mantine-color-error)" fz="sm">
+                    {reconnectError}
+                  </Text>
+                )}
+              </Stack>
+            )
+          : can.manage && (
+              <Group gap="sm" className="z-phone-stack">
+                <Button component={Link} to={`/channels/${channel.id}/import`}>
+                  {t('channels.card.importProducts')}
+                </Button>
+                <Button variant="default" loading={check.isPending} onClick={() => check.mutate({ id: channel.id })}>
+                  {t('channels.card.check')}
+                </Button>
+                {can.manageCompany && (
+                  <Button variant="default" onClick={openKeys}>
+                    {t('channels.card.replaceKeys')}
+                  </Button>
+                )}
+                {can.manageCompany && (
+                  <Button variant="subtle" px={0} c="var(--z-status-out)" onClick={openDisconnect}>
+                    {t('channels.card.disconnect')}
+                  </Button>
+                )}
+              </Group>
             )}
-          </Group>
-        )}
 
         <Text fz="xs" c="dimmed">
           {t('channels.privacy')}
         </Text>
       </Stack>
-      <ReplaceKeysModal channel={channel} opened={keysOpened} onClose={closeKeys} />
+      <ReplaceKeysModal channel={channel} opened={keysOpened} onClose={closeKeys} reconnect={disconnected} />
+      <DisconnectModal
+        channel={channel}
+        opened={disconnectOpened}
+        onClose={closeDisconnect}
+        onDisconnected={(removed) => setWebhooksStayed(!removed)}
+      />
     </Section>
   )
 }

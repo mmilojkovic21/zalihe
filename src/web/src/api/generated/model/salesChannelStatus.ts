@@ -11,4 +11,5 @@ export type SalesChannelStatus = typeof SalesChannelStatus[keyof typeof SalesCha
 export const SalesChannelStatus = {
   connected: 'connected',
   error: 'error',
+  disconnected: 'disconnected',
 } as const;

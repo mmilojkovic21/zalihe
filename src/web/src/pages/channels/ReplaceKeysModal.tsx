@@ -8,8 +8,21 @@ import type { SalesChannelDto } from '../../api/generated/model'
 import { KeyFields } from './KeyFields'
 import { emptyKeys, type Keys } from './keys'
 
-/** New API keys for a connected shop; they are saved only if the shop accepts them. */
-export function ReplaceKeysModal({ channel, opened, onClose }: { channel: SalesChannelDto; opened: boolean; onClose: () => void }) {
+/**
+ * New API keys for a shop; they are saved only if the shop accepts them. For a disconnected shop this
+ * connects it again (`reconnect`), keeping its links and order history.
+ */
+export function ReplaceKeysModal({
+  channel,
+  opened,
+  onClose,
+  reconnect = false,
+}: {
+  channel: SalesChannelDto
+  opened: boolean
+  onClose: () => void
+  reconnect?: boolean
+}) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [keys, setKeys] = useState<Keys>(emptyKeys)
@@ -36,7 +49,7 @@ export function ReplaceKeysModal({ channel, opened, onClose }: { channel: SalesC
   const formError = formErrorMessage(t, replace.error)
 
   return (
-    <Modal opened={opened} onClose={close} title={t('channels.replace.title')}>
+    <Modal opened={opened} onClose={close} title={t(reconnect ? 'channels.replace.reconnectTitle' : 'channels.replace.title')}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="md">
           <Text fz="sm" c="dimmed">

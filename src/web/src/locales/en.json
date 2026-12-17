@@ -252,7 +252,9 @@
       "product_item_linked": "The item with this SKU is already linked to another product from the shop.",
       "too_many_products": "The shop has more than {{max}} products, which the import doesn't support yet.",
       "authorization_pending": "The shop hasn't sent the keys yet. Approve access in the shop, then try again.",
-      "authorization_expired": "Connecting has expired. Start over."
+      "authorization_expired": "Connecting has expired. Start over.",
+      "disconnected": "The shop is disconnected. Connect it again first.",
+      "other_shop_disconnected": "Lagerko keeps the data of an earlier shop that was disconnected. For now you can connect only that shop again."
     },
     "invitation": {
       "invalid": "The invitation isn't valid: the link was already used, revoked or has expired.",
@@ -599,7 +601,8 @@
     "status": {
       "connected": "Connected",
       "error": "Connection not working",
-      "checking": "Checking the connection…"
+      "checking": "Checking the connection…",
+      "disconnected": "Disconnected"
     },
     "form": {
       "baseUrl": "Shop address",
@@ -647,12 +650,18 @@
       "check": "Check connection",
       "replaceKeys": "Change keys",
       "importProducts": "Import products",
-      "failingSince": "Not working since {{date}}"
+      "failingSince": "Not working since {{date}}",
+      "disconnect": "Disconnect the shop",
+      "disconnectedInfo": "Lagerko no longer receives orders from this shop or sends it stock. Linked products and order history are kept.",
+      "reconnect": "Connect again",
+      "reconnectWithKeys": "Connect with keys",
+      "webhooksStayed": "The shop didn't respond, so Lagerko's webhooks may have stayed in it. Delete them in WooCommerce: Settings → Advanced → Webhooks."
     },
     "replace": {
       "title": "Change keys",
       "hint": "Create new keys in WooCommerce (Settings → Advanced → REST API, “Read/Write” permissions). We save them only if the shop accepts them.",
-      "submit": "Save keys"
+      "submit": "Save keys",
+      "reconnectTitle": "Connect again with keys"
     },
     "import": {
       "title": "Import products from the shop",
@@ -732,6 +741,13 @@
       "pending_one": "{{count}} product waiting to be sent",
       "pending_few": "{{count}} products waiting to be sent",
       "pending_other": "{{count}} products waiting to be sent"
+    },
+    "disconnect": {
+      "title": "Disconnect the shop?",
+      "body": "Lagerko will delete its webhooks in the shop and the saved API keys. Orders from the website will no longer take goods from stock, and new stock won't be sent to the shop.",
+      "kept": "Stock, history, linked products and orders stay. When you connect the same shop again, Lagerko picks up the orders from the time it was disconnected and carries on where it stopped.",
+      "keyNote": "The API key stays in WooCommerce. If you like, delete it in: Settings → Advanced → REST API.",
+      "submit": "Disconnect"
     }
   },
   "reports": {

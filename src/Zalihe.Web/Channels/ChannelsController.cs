@@ -90,6 +90,23 @@ public class ChannelsController(ChannelService channelService, ProductImportServ
         Respond(await channelService.ReplaceCredentialsAsync(id, request.ConsumerKey, request.ConsumerSecret, ct));
 
     /// <summary>
+    /// Cuts the shop's connection: deletes this application's webhooks in the shop and the stored keys, and
+    /// stops syncing and sending stock. Stock, movements, linked products and order history stay, and
+    /// connecting the same shop again carries on. <c>webhooksRemoved</c> is false when the shop couldn't be
+    /// reached; the connection is cut anyway.
+    /// </summary>
+    [HttpPost("{id:guid}/disconnect", Name = "DisconnectChannel")]
+    [Authorize(Policy = Policies.Admin)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<DisconnectChannelResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    public async Task<ActionResult<DisconnectChannelResponse>> Disconnect(Guid id, CancellationToken ct)
+    {
+        var result = await channelService.DisconnectAsync(id, ct);
+        return result.Channel is { } channel ? new DisconnectChannelResponse(channel, result.WebhooksRemoved) : NotFound();
+    }
+
+    /// <summary>
     /// Reads the shop's products and shows what an import would do: link to items with the same SKU,
     /// create new items, or skip (with the reason). Nothing is saved.
     /// </summary>

@@ -65,8 +65,8 @@ public class ChannelsTests(ZaliheApiFactory factory)
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var id = Guid.Parse(created.GetProperty("id").GetString()!);
         var stored = await db.SalesChannels.IgnoreQueryFilters().SingleAsync(c => c.Id == id);
-        stored.EncryptedCredentials.ShouldNotContain(Key);
-        stored.EncryptedCredentials.ShouldNotContain(Secret);
+        stored.EncryptedCredentials!.ShouldNotContain(Key);
+        stored.EncryptedCredentials!.ShouldNotContain(Secret);
         stored.EncryptedWebhookSecret.ShouldNotBeNullOrWhiteSpace();
     }
 
@@ -222,7 +222,7 @@ public class ChannelsTests(ZaliheApiFactory factory)
         using var scope = factory.Services.CreateScope();
         var services = scope.ServiceProvider;
         var channel = await services.GetRequiredService<AppDbContext>().SalesChannels.IgnoreQueryFilters().SingleAsync(c => c.Id == id);
-        return (id, services.GetRequiredService<ICredentialProtector>().Unprotect(channel.EncryptedWebhookSecret));
+        return (id, services.GetRequiredService<ICredentialProtector>().Unprotect(channel.EncryptedWebhookSecret!));
     }
 
     private List<JsonElement> SentWebhooks(HttpMethod method) =>

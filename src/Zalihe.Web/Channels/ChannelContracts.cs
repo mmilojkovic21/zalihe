@@ -35,3 +35,6 @@ public record ImportProductsRequest(
     IReadOnlyList<string> CreateExternalIds,
     [MaxLength(ProductImportService.MaxProducts * 5, ErrorMessage = "validation.max_length")]
     IReadOnlyList<ProductUpdateChoice>? ApplyUpdates = null);
+
+/// <param name="WebhooksRemoved">False when the shop couldn't be reached to delete the webhooks; the connection is cut anyway.</param>
+public record DisconnectChannelResponse(SalesChannelDto Channel, bool WebhooksRemoved);

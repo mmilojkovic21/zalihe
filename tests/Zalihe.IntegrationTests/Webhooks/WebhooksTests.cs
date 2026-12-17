@@ -48,7 +48,7 @@ public class WebhooksTests(ZaliheApiFactory factory)
         using var scope = factory.Services.CreateScope();
         var channel = await scope.ServiceProvider.GetRequiredService<AppDbContext>().SalesChannels
             .IgnoreQueryFilters().SingleAsync(c => c.Id == channelId);
-        return scope.ServiceProvider.GetRequiredService<ICredentialProtector>().Unprotect(channel.EncryptedWebhookSecret);
+        return scope.ServiceProvider.GetRequiredService<ICredentialProtector>().Unprotect(channel.EncryptedWebhookSecret!);
     }
 
     private static string Sign(string secret, string body) =>

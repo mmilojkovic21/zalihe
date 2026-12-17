@@ -27,6 +27,7 @@ import type {
   ApiProblemDetails,
   ChannelSummaryDto,
   ConnectWooCommerceRequest,
+  DisconnectChannelResponse,
   ImportProductsRequest,
   ProblemDetails,
   ProductImportPreviewDto,
@@ -625,6 +626,73 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getReplaceChannelCredentialsMutationOptions(options), queryClient);
+    }
+    export const getDisconnectChannelUrl = (id: string,) => {
+
+
+
+
+  return `/api/channels/${id}/disconnect`
+}
+
+export const disconnectChannel = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<DisconnectChannelResponse> => {
+
+  return customFetch<DisconnectChannelResponse>(getDisconnectChannelUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getDisconnectChannelMutationKey = () => ['disconnectChannel'] as const;
+
+export const getDisconnectChannelMutationOptions = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectChannel>>, TError,DisconnectChannelMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof disconnectChannel>>, TError,DisconnectChannelMutationVariables, TContext> => {
+
+const mutationKey = getDisconnectChannelMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disconnectChannel>>, DisconnectChannelMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  disconnectChannel(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DisconnectChannelMutationResult = NonNullable<Awaited<ReturnType<typeof disconnectChannel>>>
+
+    export type DisconnectChannelMutationError = ErrorType<ProblemDetails>
+    export type DisconnectChannelMutationVariables = {id: string}
+
+    export const useDisconnectChannel = <TError = ErrorType<ProblemDetails>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectChannel>>, TError,DisconnectChannelMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof disconnectChannel>>,
+        TError,
+        DisconnectChannelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDisconnectChannelMutationOptions(options), queryClient);
     }
     export const getPreviewProductImportUrl = (id: string,) => {
 

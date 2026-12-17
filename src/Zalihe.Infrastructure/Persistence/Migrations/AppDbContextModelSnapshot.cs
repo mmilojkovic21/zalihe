@@ -220,11 +220,9 @@ namespace Zalihe.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("EncryptedCredentials")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("EncryptedWebhookSecret")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTimeOffset?>("ErrorEmailedAt")

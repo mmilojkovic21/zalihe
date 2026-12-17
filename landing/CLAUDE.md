@@ -126,6 +126,7 @@ Otvaraju se preko `<details>`, bez JavaScripta.
 - **Radi li sa Shopify-jem?** Još ne. Za sada se povezuje samo WooCommerce.
 - **Šta Lagerko menja u mojoj prodavnici?** Samo stanje povezanih proizvoda i varijacija, i za njih uključuje „Upravljaj zalihama”. Dodaje i 2 webhooka za nove i promenjene porudžbine. Cene, nazive, opise, slike i porudžbine ne dira. (Proveriti u `WooCommerceClient` pre izmene.)
 - **Koje stanje važi kad prvi put povežem prodavnicu?** Nov artikal uzima stanje iz prodavnice. Ako artikal sa istim SKU već postoji u Lagerku, važi stanje iz Lagerka i šalje se u prodavnicu. (Proveriti u `ProductImportService` pre izmene.)
+- **Kako da isključim Lagerko iz prodavnice?** Na strani Kanali prodaje „Prekini vezu sa prodavnicom”: brišu se webhookovi i sačuvani ključevi, stanje se više ne šalje. Prodavnica radi dalje sa stanjem koje je imala, podaci u Lagerku ostaju i prodavnica može ponovo da se poveže. (Proveriti u `ChannelService.DisconnectAsync` pre izmene.)
 - **Mogu li da prodajem iz lokala sa telefona?** Možeš: ručna porudžbina u browseru na telefonu, artikal po nazivu, šifri ili bar-kodu, skeniranje bar-koda kamerom.
 - **Može li više lokacija ili magacina?** Još ne, u planu je. Ako ti treba, javi mi.
 - **Mogu li da koristim Lagerko umesto kase ili knjigovodstva?** Ne. Lagerko vodi robu. Ne izdaje fiskalne račune i nije knjigovodstveni program.

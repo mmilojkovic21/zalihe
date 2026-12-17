@@ -13,6 +13,12 @@ public enum SalesChannelStatus
 
     /// <summary>The last contact with the shop failed; <see cref="SalesChannel.LastErrorCode"/> says why.</summary>
     Error,
+
+    /// <summary>
+    /// The user cut the connection: the keys are deleted and the shop is no longer contacted. Linked
+    /// products and order history stay, so connecting the same shop again carries on where it stopped.
+    /// </summary>
+    Disconnected,
 }
 
 /// <summary>
@@ -30,10 +36,14 @@ public class SalesChannel : ITenantOwned
     /// <summary>Shop address without a trailing slash, e.g. "https://zrno.rs".</summary>
     public string BaseUrl { get; private set; }
 
-    public string EncryptedCredentials { get; private set; }
+    /// <summary>Null once the connection is cut (<see cref="Disconnect"/>).</summary>
+    public string? EncryptedCredentials { get; private set; }
 
-    /// <summary>Secret for verifying webhook signatures, encrypted like the credentials.</summary>
-    public string EncryptedWebhookSecret { get; private set; }
+    /// <summary>Secret for verifying webhook signatures, encrypted like the credentials; null once the connection is cut.</summary>
+    public string? EncryptedWebhookSecret { get; private set; }
+
+    /// <summary>The connection was cut: nothing may contact the shop or accept its webhooks until it is connected again.</summary>
+    public bool IsDisconnected => Status == SalesChannelStatus.Disconnected;
 
     public SalesChannelStatus Status { get; private set; }
 
@@ -80,13 +90,12 @@ public class SalesChannel : ITenantOwned
     private SalesChannel()
     {
         BaseUrl = null!;
-        EncryptedCredentials = null!;
-        EncryptedWebhookSecret = null!;
     }
 
     /// <summary>
     /// Stores new keys together with a new webhook secret, so a channel whose stored values can no
-    /// longer be decrypted (lost key ring) is recovered by entering new keys.
+    /// longer be decrypted (lost key ring) is recovered by entering new keys. Also connects a
+    /// disconnected channel again; its next sync reaches back to the last one before the disconnect.
     /// </summary>
     public void ReplaceCredentials(string encryptedCredentials, string encryptedWebhookSecret)
     {
@@ -94,11 +103,27 @@ public class SalesChannel : ITenantOwned
         ArgumentException.ThrowIfNullOrWhiteSpace(encryptedWebhookSecret);
         EncryptedCredentials = encryptedCredentials;
         EncryptedWebhookSecret = encryptedWebhookSecret;
+        Status = SalesChannelStatus.Connected;
         MarkConnected();
+    }
+
+    /// <summary>
+    /// Cuts the connection: forgets the keys and the webhook secret, and clears any error, since a
+    /// disconnected shop has nothing to fail. Links and the last sync time stay for connecting again.
+    /// </summary>
+    public void Disconnect()
+    {
+        EncryptedCredentials = null;
+        EncryptedWebhookSecret = null;
+        Status = SalesChannelStatus.Disconnected;
+        LastErrorCode = null;
+        FailingSince = null;
+        ErrorEmailedAt = null;
     }
 
     public void MarkConnected()
     {
+        if (IsDisconnected) return; // a contact that started before the disconnect; only new keys connect it again
         Status = SalesChannelStatus.Connected;
         LastErrorCode = null;
         FailingSince = null;
@@ -115,6 +140,7 @@ public class SalesChannel : ITenantOwned
     /// <summary>A check the user asked for failed: the channel shows the error right away.</summary>
     public void MarkFailed(string errorCode, DateTimeOffset at)
     {
+        if (IsDisconnected) return;
         RecordFailure(errorCode, at);
         Status = SalesChannelStatus.Error;
     }
@@ -127,6 +153,7 @@ public class SalesChannel : ITenantOwned
     public bool RecordFailure(string errorCode, DateTimeOffset at)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(errorCode);
+        if (IsDisconnected) return false; // a contact that started before the disconnect
         LastErrorCode = errorCode;
         FailingSince ??= at;
         if (Status == SalesChannelStatus.Error || at - FailingSince < ErrorAfter) return false;
