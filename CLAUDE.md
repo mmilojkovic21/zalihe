@@ -86,6 +86,14 @@ Posle v1 planirana je React Native (Expo) aplikacija koja koristi isti API. Zato
 - Boje i fontovi idu isključivo preko Mantine teme (`web/src/theme.ts`), nikad hex vrednosti u komponentama.
 - Makete su u `docs/mockups/`: PNG slike za izgled i HTML izvor za tačne boje, razmake i veličine. HTML je samo referenca, ne kopira se u projekat; ekrani se prave kao React komponente sa Mantine-om.
 
+## Provera u browseru (Playwright)
+
+- Posle svake izmene UI-ja (aplikacija ili landing) pregledaj je u browseru preko Playwright-a, ne samo kroz testove: snimci na telefonu (375 px), tabletu (768 px) i računaru (1280 px), plus provera da na 320 px nema horizontalnog skrola i da u konzoli nema grešaka.
+- I za ostale izmene, kad se ponašanje vidi u aplikaciji, prođi tok kao korisnik (klikovi, forme, poruke o greškama), da proveriš da funkcionalno radi, ne samo da izgleda dobro.
+- Playwright nije zavisnost projekta: `playwright-core` se instalira u privremeni folder van repoa i koristi instalirani Edge (`channel: 'msedge'`) ili već skinuti Chromium. Ne dodaje se u `package.json` bez pitanja.
+- Aplikacija: pokrenuti API i `npm run dev`, pa otvarati `http://localhost:5173`. Landing se otvara preko lokalnog HTTP servera (npr. `python -m http.server` u `landing/`), ne preko `file://`, jer browser tada blokira fontove.
+- Snimci se ne commit-uju; korisniku se pokazuje šta je provereno i šta nije u redu.
+
 ## Pravila rada
 
 - Radi u malim koracima: jedna funkcionalnost po zadatku, od baze do ekrana.
