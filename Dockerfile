@@ -23,8 +23,10 @@ COPY src/Zalihe.Infrastructure/ src/Zalihe.Infrastructure/
 COPY src/Zalihe.Web/ src/Zalihe.Web/
 RUN dotnet publish src/Zalihe.Web/Zalihe.Web.csproj -c Release -o /app --no-restore
 
-# 3. Runtime
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# 3. Runtime. The exact patch, not the floating "10.0" tag: a cached "10.0" image is never refreshed by
+# a build, so security fixes would not reach the server. Raise it with the packages (10.0.16 fixes
+# CVE-2026-136581 and CVE-2026-133289).
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 COPY --from=api /app ./
 COPY --from=web /web/dist ./wwwroot
