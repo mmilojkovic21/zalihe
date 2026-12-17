@@ -94,6 +94,8 @@ Tri kratka bloka:
 
 ### 5. Šta dobijaš
 
+Ispod naslova jedna rečenica prednosti u odnosu na dodatke za WooCommerce i velike programe, bez imena konkurenata: „Lagerko nije još jedan dodatak za WooCommerce: vodi i prodaju preko Instagrama, telefona i u lokalu, na srpskom je, a zaposleni rade u njemu bez ulaska u wp-admin.”
+
 Mreža sa šest stavki, svaka sa linijskom ikonom, naslovom i jednom rečenicom. Uz bar dve stavke ide pravi snimak ekrana.
 
 - **Prodaja van sajta.** Ručna porudžbina skida robu sa stanja, pa sajt ne prodaje ono što je otišlo preko Instagrama.
