@@ -185,6 +185,23 @@ public class WebhooksTests(ZaliheApiFactory factory)
     }
 
     [Fact]
+    public async Task Receive_StoredSecretUnreadable_Returns401AndStoresNothing()
+    {
+        // Arrange: signed with the secret the shop still has, which the server can no longer decrypt
+        var (_, channelId) = await LinkedShop.CreateAsync(factory);
+        var body = OrderJson("processing", "2026-10-16T09:00:00", (10, 0, 2));
+        var signature = Sign(await SecretAsync(channelId), body);
+        await LostKeyRing.MakeKeysUnreadableAsync(factory, channelId);
+
+        // Act
+        var response = await DeliverAsync(channelId, body, signature);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await EventsAsync(channelId)).ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Receive_BodyChangedAfterSigning_Returns401()
     {
         // Arrange

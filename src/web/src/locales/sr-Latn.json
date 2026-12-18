@@ -243,6 +243,7 @@
       "keys_invalid": "Ključevi nisu ispravni. Consumer key počinje sa ck_, a consumer secret sa cs_.",
       "already_connected": "WooCommerce prodavnica je već povezana.",
       "unreachable": "Prodavnica nije dostupna na ovoj adresi. Proveri adresu i da li sajt radi.",
+      "keys_unreadable": "Sačuvani ključevi prodavnice više ne mogu da se pročitaju. Napravi nove u WooCommerce-u i unesi ih preko „Promeni ključeve”.",
       "unauthorized": "Prodavnica je odbila ključeve. Proveri da li su tačno kopirani, da imaju dozvole „Čitanje/Pisanje” i da nisu opozvani.",
       "not_woocommerce": "Na ovoj adresi nije pronađen WooCommerce. Proveri adresu i da li je WooCommerce uključen.",
       "unexpected_response": "Prodavnica je odgovorila neočekivano. Najčešće sigurnosni dodatak (npr. Wordfence) ili keš blokira REST API.",

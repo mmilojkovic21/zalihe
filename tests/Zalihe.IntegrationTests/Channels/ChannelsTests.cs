@@ -186,6 +186,26 @@ public class ChannelsTests(ZaliheApiFactory factory)
     }
 
     [Fact]
+    public async Task Check_StoredKeysUnreadable_MarksChannelToEnterKeysAgain()
+    {
+        // Arrange
+        var client = await factory.CreateSignedInClientAsync();
+        ShopAnswers(HttpStatusCode.OK);
+        var id = (await (await client.PostAsJsonAsync("/api/channels/woocommerce", Connect())).Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("id").GetGuid();
+        await LostKeyRing.MakeKeysUnreadableAsync(factory, id);
+
+        // Act
+        var response = await client.PostAsync($"/api/channels/{id}/check", null);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var channel = await response.Content.ReadFromJsonAsync<JsonElement>();
+        channel.GetProperty("status").GetString().ShouldBe("error");
+        channel.GetProperty("lastErrorCode").GetString().ShouldBe("channel.keys_unreadable");
+    }
+
+    [Fact]
     public async Task ReplaceCredentials_StoredSecretsUnreadable_SavesNewKeysAndNewWebhookSecret()
     {
         // Arrange: the key ring that encrypted the stored values is gone (e.g. moved to another machine)

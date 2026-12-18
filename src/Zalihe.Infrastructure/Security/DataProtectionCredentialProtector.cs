@@ -1,4 +1,6 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.DataProtection;
+using Zalihe.Application.Channels;
 using Zalihe.Application.Common;
 
 namespace Zalihe.Infrastructure.Security;
@@ -10,5 +12,16 @@ public class DataProtectionCredentialProtector(IDataProtectionProvider provider)
 
     public string Protect(string plainText) => _protector.Protect(plainText);
 
-    public string Unprotect(string protectedText) => _protector.Unprotect(protectedText);
+    public string Unprotect(string protectedText)
+    {
+        try
+        {
+            return _protector.Unprotect(protectedText);
+        }
+        catch (CryptographicException)
+        {
+            // A lost key ring is a channel problem the user can fix by entering the keys again, not a server error.
+            throw new SalesChannelException(SalesChannelException.KeysUnreadable);
+        }
+    }
 }

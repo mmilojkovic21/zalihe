@@ -243,6 +243,7 @@
       "keys_invalid": "The keys are not valid. The consumer key starts with ck_ and the consumer secret with cs_.",
       "already_connected": "A WooCommerce shop is already connected.",
       "unreachable": "The shop can't be reached at this address. Check the address and that the site is up.",
+      "keys_unreadable": "The shop's saved keys can no longer be read. Create new ones in WooCommerce and enter them with “Change keys”.",
       "unauthorized": "The shop rejected the keys. Check that they were copied exactly, have “Read/Write” permissions and haven't been revoked.",
       "not_woocommerce": "WooCommerce wasn't found at this address. Check the address and that WooCommerce is active.",
       "unexpected_response": "The shop answered unexpectedly. Usually a security plugin (e.g. Wordfence) or a cache is blocking the REST API.",

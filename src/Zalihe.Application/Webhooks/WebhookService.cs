@@ -52,7 +52,9 @@ public class WebhookService(
             return WebhookOutcome.NotFound;
         }
 
-        if (!IsSignedBy(protector.Unprotect(encryptedSecret), body, signature))
+        // An unreadable secret (lost key ring) can't vouch for any delivery. The periodic sync then fails with
+        // the same cause, which marks the channel and emails the company; new keys bring a new secret.
+        if (!TryUnprotect(encryptedSecret, out var secret) || !IsSignedBy(secret, body, signature))
         {
             return WebhookOutcome.InvalidSignature;
         }
@@ -102,6 +104,20 @@ public class WebhookService(
     /// <summary>Deletes every company's events older than <see cref="Retention"/>; needs no current company.</summary>
     public Task<int> DeleteExpiredAsync(CancellationToken ct) =>
         db.DeleteWebhookEventsReceivedBeforeAsync(timeProvider.GetUtcNow() - Retention, ct);
+
+    private bool TryUnprotect(string encrypted, out string secret)
+    {
+        try
+        {
+            secret = protector.Unprotect(encrypted);
+            return true;
+        }
+        catch (SalesChannelException)
+        {
+            secret = "";
+            return false;
+        }
+    }
 
     /// <summary>
     /// WooCommerce signs the exact body: base64(HMAC-SHA256(body, secret)). Compared in constant time,

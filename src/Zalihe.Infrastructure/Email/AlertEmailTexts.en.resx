@@ -27,6 +27,7 @@
   <data name="ChannelFailure_Reason" xml:space="preserve"><value>Reason</value></data>
   <data name="ChannelFailure_Reason_channel.unreachable" xml:space="preserve"><value>The shop can't be reached. Check that the site is up.</value></data>
   <data name="ChannelFailure_Reason_channel.unauthorized" xml:space="preserve"><value>The shop rejected the keys. Check whether they were revoked or their “Read/Write” permission changed, then replace them in Lagerko.</value></data>
+  <data name="ChannelFailure_Reason_channel.keys_unreadable" xml:space="preserve"><value>The shop's saved keys can no longer be read. Create new ones in WooCommerce and enter them in Lagerko, on Sales channels → Change keys.</value></data>
   <data name="ChannelFailure_Reason_channel.not_woocommerce" xml:space="preserve"><value>WooCommerce is no longer found at the shop's address. Check that the plugin is active.</value></data>
   <data name="ChannelFailure_Reason_channel.unexpected_response" xml:space="preserve"><value>The shop answered unexpectedly. Usually a security plugin (e.g. Wordfence) or a cache is blocking the REST API.</value></data>
   <data name="ChannelFailure_Reason_Unknown" xml:space="preserve"><value>The shop didn't answer as expected.</value></data>

@@ -27,6 +27,7 @@
   <data name="ChannelFailure_Reason" xml:space="preserve"><value>Razlog</value></data>
   <data name="ChannelFailure_Reason_channel.unreachable" xml:space="preserve"><value>Prodavnica nije dostupna. Proveri da li sajt radi.</value></data>
   <data name="ChannelFailure_Reason_channel.unauthorized" xml:space="preserve"><value>Prodavnica je odbila ključeve. Proveri da li su opozvani ili im je promenjena dozvola „Čitanje/Pisanje”, pa ih zameni u Lagerku.</value></data>
+  <data name="ChannelFailure_Reason_channel.keys_unreadable" xml:space="preserve"><value>Sačuvani ključevi prodavnice više ne mogu da se pročitaju. Napravi nove u WooCommerce-u i unesi ih u Lagerku, na strani Kanali prodaje → Promeni ključeve.</value></data>
   <data name="ChannelFailure_Reason_channel.not_woocommerce" xml:space="preserve"><value>Na adresi prodavnice više nije pronađen WooCommerce. Proveri da li je dodatak uključen.</value></data>
   <data name="ChannelFailure_Reason_channel.unexpected_response" xml:space="preserve"><value>Prodavnica je odgovorila neočekivano. Najčešće sigurnosni dodatak (npr. Wordfence) ili keš blokira REST API.</value></data>
   <data name="ChannelFailure_Reason_Unknown" xml:space="preserve"><value>Prodavnica nije odgovorila kako treba.</value></data>

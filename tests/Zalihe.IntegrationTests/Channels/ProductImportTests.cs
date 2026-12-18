@@ -273,6 +273,21 @@ public partial class ProductImportTests(ZaliheApiFactory factory)
     }
 
     [Fact]
+    public async Task Preview_StoredKeysUnreadable_ReturnsReasonNotServerError()
+    {
+        // Arrange: the key ring that encrypted the keys is gone (e.g. the app moved to another server)
+        var (client, channelId) = await ConnectedShopAsync();
+        await LostKeyRing.MakeKeysUnreadableAsync(factory, Guid.Parse(channelId));
+
+        // Act
+        var response = await client.GetAsync($"/api/channels/{channelId}/products/preview");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await response.ReadProblemAsync()).GetProperty("errors")[0].GetProperty("code").GetString().ShouldBe("channel.keys_unreadable");
+    }
+
+    [Fact]
     public async Task Import_ShopFails_SavesNothing()
     {
         // Arrange

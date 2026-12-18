@@ -134,5 +134,11 @@ public class SalesChannelException(string code) : Exception(code)
     public const string UnexpectedResponse = "channel.unexpected_response";
     public const string TooManyProducts = "channel.too_many_products";
 
+    /// <summary>
+    /// The stored keys can't be decrypted: the Data Protection key ring that encrypted them is gone (e.g. the
+    /// app moved to another server). The shop itself is fine; entering the keys again fixes it.
+    /// </summary>
+    public const string KeysUnreadable = "channel.keys_unreadable";
+
     public string Code { get; } = code;
 }

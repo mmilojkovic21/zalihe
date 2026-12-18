@@ -184,7 +184,17 @@ public class ChannelService(
                 : "channel.authorization_pending");
         }
 
-        var credentials = JsonSerializer.Deserialize<WooCommerceCredentials>(protector.Unprotect(encrypted))!;
+        WooCommerceCredentials credentials;
+        try
+        {
+            credentials = JsonSerializer.Deserialize<WooCommerceCredentials>(protector.Unprotect(encrypted))!;
+        }
+        catch (SalesChannelException)
+        {
+            // Received under a key ring that is gone: the user approves access in the shop again.
+            return ChannelResult.Failed("channel.authorization_expired");
+        }
+
         return await ConnectAsync(authorization.BaseUrl, credentials, authorization, ct);
     }
 
@@ -271,7 +281,7 @@ public class ChannelService(
         {
             await channels.Create(channel, protector).RemoveWebhooksAsync(webhooks.WooCommerceDeliveryUrl(channel.Id), ct);
         }
-        catch (Exception e) when (e is SalesChannelException or CryptographicException)
+        catch (SalesChannelException)
         {
             webhooksRemoved = false; // shop unreachable, keys revoked, or keys no longer readable
         }
@@ -295,8 +305,18 @@ public class ChannelService(
             return ChannelResult.Failed("channel.disconnected");
         }
 
-        var credentials = JsonSerializer.Deserialize<WooCommerceCredentials>(protector.Unprotect(encryptedCredentials))!;
-        if (await SetUpShopAsync(channel, credentials, protector.Unprotect(encryptedSecret), ct) is { } error) channel.MarkFailed(error, timeProvider.GetUtcNow());
+        string? error;
+        try
+        {
+            var credentials = JsonSerializer.Deserialize<WooCommerceCredentials>(protector.Unprotect(encryptedCredentials))!;
+            error = await SetUpShopAsync(channel, credentials, protector.Unprotect(encryptedSecret), ct);
+        }
+        catch (SalesChannelException e)
+        {
+            error = e.Code; // keys no longer readable: the channel shows it, and the keys are entered again
+        }
+
+        if (error is not null) channel.MarkFailed(error, timeProvider.GetUtcNow());
         else channel.MarkConnected();
 
         await db.SaveChangesAsync(ct);
