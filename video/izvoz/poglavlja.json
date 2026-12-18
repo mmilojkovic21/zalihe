@@ -1,0 +1,22 @@
+{
+  "duration": 13.133333,
+  "chapters": [
+    {
+      "at": 0,
+      "name": "Izveštaji"
+    },
+    {
+      "at": 2.033333,
+      "name": "Izvoz"
+    },
+    {
+      "at": 6.6333329999999995,
+      "name": "Preuzimanje"
+    },
+    {
+      "at": 9.633333,
+      "name": "Završna kartica"
+    }
+  ],
+  "endcard": 3.5
+}

@@ -1,24 +1,24 @@
 {
-  "duration": 13.432682,
+  "duration": 14,
   "chapters": [
     {
       "at": 0,
       "name": "Pretraga"
     },
     {
-      "at": 1.533333,
+      "at": 1.833333,
       "name": "Stanje 28 kom"
     },
     {
-      "at": 3.899349,
+      "at": 4.233333,
       "name": "Stanje kroz vreme"
     },
     {
-      "at": 5.7326820000000005,
+      "at": 6.1,
       "name": "Istorija"
     },
     {
-      "at": 9.932682,
+      "at": 10.5,
       "name": "Završna kartica"
     }
   ],

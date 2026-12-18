@@ -1,0 +1,22 @@
+{
+  "duration": 14.8,
+  "chapters": [
+    {
+      "at": 0,
+      "name": "Artikli"
+    },
+    {
+      "at": 2.033333,
+      "name": "Ispod minimuma"
+    },
+    {
+      "at": 5.699999999999999,
+      "name": "Artikal"
+    },
+    {
+      "at": 11.299999999999999,
+      "name": "Završna kartica"
+    }
+  ],
+  "endcard": 3.5
+}

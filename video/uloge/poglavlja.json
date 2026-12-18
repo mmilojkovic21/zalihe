@@ -1,0 +1,22 @@
+{
+  "duration": 13.766667,
+  "chapters": [
+    {
+      "at": 0,
+      "name": "Korisnici"
+    },
+    {
+      "at": 2.466667,
+      "name": "Poziv"
+    },
+    {
+      "at": 7.066667,
+      "name": "Nabavne cene"
+    },
+    {
+      "at": 10.266667,
+      "name": "Završna kartica"
+    }
+  ],
+  "endcard": 3.5
+}

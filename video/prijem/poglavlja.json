@@ -1,24 +1,24 @@
 {
-  "duration": 15.665365,
+  "duration": 16.1,
   "chapters": [
     {
       "at": 0,
       "name": "Novi prijem"
     },
     {
-      "at": 1.833333,
+      "at": 1.933333,
       "name": "Faktura"
     },
     {
-      "at": 3.733333,
+      "at": 4.166666,
       "name": "Stavka"
     },
     {
-      "at": 7.4993490000000005,
+      "at": 8.366666,
       "name": "Proknjiženo"
     },
     {
-      "at": 12.165365000000001,
+      "at": 12.599999,
       "name": "Završna kartica"
     }
   ],

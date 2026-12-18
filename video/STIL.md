@@ -82,6 +82,9 @@ Potrebno je: pokrenut Docker (`docker compose up -d --wait`), API i Vite (komand
 | `lib/frames.js` | kadar-po-kadar snimanje HTML stranice sa `render(t)` za animacije |
 | `lib/html.js` | zajednički fontovi, boje i pravi logo za HTML stranice |
 | `lib/contact.sh` | spaja kontrolne kadrove klipa u jednu sliku, za proveru pre predaje |
+| `lib/shop.js` | test prodavnica: nov ključ kanala u demo firmi, porudžbina na sajtu, stanje u prodavnici |
+| `demo/snimi.js` | duži 16:9 demo za landing, sa poglavljima i transkriptom (WebVTT) |
+| `landing/ekrani.js`, `landing/webp.sh` | snimci ekrana za landing stranu, u obe teme, i njihovo pretvaranje u webp |
 
 Svaki klip se pravi iz svog foldera, npr. `node video/porudzbina/snimi.js`. Gotovi `.mp4` i `.jpg` nisu u git-u jer se mogu ponovo napraviti.
 

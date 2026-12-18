@@ -1,0 +1,22 @@
+{
+  "duration": 13.966667,
+  "chapters": [
+    {
+      "at": 0,
+      "name": "Prodavnica"
+    },
+    {
+      "at": 2.633333,
+      "name": "Šta je povezano"
+    },
+    {
+      "at": 5.833333,
+      "name": "Porudžbine sa sajta"
+    },
+    {
+      "at": 10.466666,
+      "name": "Završna kartica"
+    }
+  ],
+  "endcard": 3.5
+}

@@ -1,0 +1,157 @@
+{
+  "duration": 122.566667,
+  "chapters": [
+    {
+      "at": 0,
+      "name": "Početna"
+    },
+    {
+      "at": 3.466667,
+      "name": "Uvoz iz Excela"
+    },
+    {
+      "at": 15.133334000000001,
+      "name": "Povezivanje prodavnice"
+    },
+    {
+      "at": 23.433334000000002,
+      "name": "Porudžbina sa sajta"
+    },
+    {
+      "at": 32.6,
+      "name": "Ručna porudžbina"
+    },
+    {
+      "at": 52.966667,
+      "name": "Minimum"
+    },
+    {
+      "at": 60.866667,
+      "name": "Prijem robe"
+    },
+    {
+      "at": 81.066667,
+      "name": "Izveštaji i Excel"
+    },
+    {
+      "at": 94,
+      "name": "Istorija artikla"
+    },
+    {
+      "at": 108.2,
+      "name": "Zaposleni i uloge"
+    },
+    {
+      "at": 119.066667,
+      "name": "Završna kartica"
+    }
+  ],
+  "transcript": [
+    {
+      "from": 0,
+      "to": 3.466667,
+      "text": "Lagerko vodi stanje robe za sajt, Instagram, telefon i lokal."
+    },
+    {
+      "from": 5.485667000000002,
+      "to": 8.955667000000002,
+      "text": "Već imaš artikle u Excelu? Ne kucaš ih ponovo."
+    },
+    {
+      "from": 8.955667000000002,
+      "to": 13.313667000000002,
+      "text": "Lagerko prepozna kolone: šifru, naziv, stanje i minimum."
+    },
+    {
+      "from": 13.313667000000002,
+      "to": 15.133334000000001,
+      "text": "Uvezeno: 15 artikala sa stanjem i minimumom."
+    },
+    {
+      "from": 17.303334000000003,
+      "to": 19.718334000000002,
+      "text": "WooCommerce prodavnicu povežeš jednim klikom, bez kopiranja ključeva."
+    },
+    {
+      "from": 19.718334000000002,
+      "to": 23.433334000000002,
+      "text": "Proizvodi se povežu po šifri, a stanje se šalje na sajt."
+    },
+    {
+      "from": 23.435333999999997,
+      "to": 26.231333999999997,
+      "text": "Na sajtu kupac bira veličinu M."
+    },
+    {
+      "from": 26.231333999999997,
+      "to": 28.666667000000004,
+      "text": "Na stanju je 8 majica. Kupac naruči dve."
+    },
+    {
+      "from": 28.666667000000004,
+      "to": 32.6,
+      "text": "Porudžbina sa sajta stiže sama i skida stanje: sada je 6."
+    },
+    {
+      "from": 32.6,
+      "to": 46.370000000000005,
+      "text": "Neko kupi 4 majice preko Instagrama? Upišeš ručnu porudžbinu."
+    },
+    {
+      "from": 46.370000000000005,
+      "to": 49,
+      "text": "Upisano. Ostale su 2 majice, a sajt dobija novo stanje."
+    },
+    {
+      "from": 49,
+      "to": 52.966667,
+      "text": "Na sajtu je sada 2 na zalihama, bez ulaska u wp-admin."
+    },
+    {
+      "from": 52.96866700000001,
+      "to": 58.207667,
+      "text": "Šta je pri kraju? Jedan klik i vidiš šta treba naručiti."
+    },
+    {
+      "from": 58.207667,
+      "to": 60.866667,
+      "text": "Svako jutro stiže i email sa spiskom za naručivanje."
+    },
+    {
+      "from": 62.224667000000004,
+      "to": 75.97566700000002,
+      "text": "Stigne roba? Prijem upišeš jednom, sa fakture."
+    },
+    {
+      "from": 78.460667,
+      "to": 81.066667,
+      "text": "Proknjiženo: +24 komada, i sajt opet ima stanje."
+    },
+    {
+      "from": 83.22066699999999,
+      "to": 87.72366699999999,
+      "text": "Izveštaji: šta se prodaje, a šta stoji na polici."
+    },
+    {
+      "from": 87.72366699999999,
+      "to": 94,
+      "text": "Treba ti tabela za knjigovođu? Izvezeš je u Excel."
+    },
+    {
+      "from": 102.36000000000001,
+      "to": 108.2,
+      "text": "Svaka promena ostaje zapisana: ko, kada i zašto."
+    },
+    {
+      "from": 111.74400000000001,
+      "to": 115.66100000000002,
+      "text": "Zaposleni rade u Lagerku, bez pristupa wp-adminu."
+    },
+    {
+      "from": 115.66100000000002,
+      "to": 119.066667,
+      "text": "Pozoveš ih emailom, a nabavne cene vidi samo ko sme."
+    }
+  ],
+  "endcard": 3.5
+}

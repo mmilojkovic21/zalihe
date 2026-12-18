@@ -17,7 +17,7 @@ export const TENANT = '0190aaaa-0000-7000-8000-000000000001'
 export const DEMO_LOGIN = { email: 'ana@nit.test', password: 'Lagerko-demo-1' }
 const ANA = '0190aaaa-0000-7000-8000-000000000002'
 const MARKO = '0190aaaa-0000-7000-8000-000000000003'
-const CHANNEL = '0190aaaa-0000-7000-8000-000000000004'
+export const CHANNEL = '0190aaaa-0000-7000-8000-000000000004'
 export const MAIN_SKU = 'NIT-MAJ-BELA-M'
 const DAY = 86_400_000
 const HISTORY_DAYS = 96
@@ -87,7 +87,58 @@ function readCatalog() {
   if (!catalog?.some((item) => item.sku === MAIN_SKU)) {
     throw new Error('Local company "Nit" with the demo shop products is missing. Run docker/woocommerce/demo.sh and connect the shop first.')
   }
+  // The company "Nit" keeps the product IDs and image addresses from when it imported the shop. After the
+  // shop is made again (demo.sh) the IDs change and the photos move (uploads/<year>/<month>/), so the
+  // current ones are read from the shop itself, by SKU. With old IDs, site orders arrive unlinked.
+  const shop = readShopProducts()
+  for (const item of catalog) {
+    const product = shop.get(item.sku)
+    if (!product) continue
+    item.external = product.external
+    item.parent = product.parent
+    item.image = product.image ?? item.image
+  }
   return catalog
+}
+
+/**
+ * SKU → { external, parent, image } from the local test shop: the product's ID, its parent's for a
+ * variation, and the address of its photo (a variation without its own photo uses its parent's).
+ */
+function readShopProducts() {
+  const sql = `select s.meta_value, p.ID, p.post_parent, coalesce(f.meta_value, pf.meta_value)
+    from wp_postmeta s
+    join wp_posts p on p.ID = s.post_id and p.post_type in ('product', 'product_variation') and p.post_status = 'publish'
+    left join wp_postmeta t on t.post_id = p.ID and t.meta_key = '_thumbnail_id'
+    left join wp_postmeta f on f.post_id = t.meta_value and f.meta_key = '_wp_attached_file'
+    left join wp_postmeta pt on pt.post_id = p.post_parent and pt.meta_key = '_thumbnail_id'
+    left join wp_postmeta pf on pf.post_id = pt.meta_value and pf.meta_key = '_wp_attached_file'
+    where s.meta_key = '_sku' and s.meta_value like 'NIT-%'`
+  try {
+    const rows = execFileSync('docker', ['compose', 'exec', '-T', 'mariadb', 'mariadb', '-uwordpress', '-pwordpress', 'wordpress', '-N', '-B', '-e', sql], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    return new Map(
+      rows
+        .trim()
+        .split('\n')
+        .map((line) => line.split('\t'))
+        .filter(([sku, id]) => sku && id)
+        .map(([sku, id, parent, file]) => [
+          sku,
+          {
+            external: id,
+            parent: parent && parent !== '0' ? parent : null,
+            image: file && file !== 'NULL' ? `http://localhost:8080/wp-content/uploads/${file}` : null,
+          },
+        ]),
+    )
+  } catch {
+    console.warn('The test shop database is not reachable; product IDs and photos stay as stored in "Nit".')
+    return new Map()
+  }
 }
 
 function readChannelSecrets() {

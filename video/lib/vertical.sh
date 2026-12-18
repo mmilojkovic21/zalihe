@@ -29,7 +29,7 @@ if [ "${PHONE:-0}" = 1 ]; then
 fi
 [ "${FADE_IN:-0}" = 1 ] && filter="${filter},fade=t=in:s=0:n=10"
 if [ "${FADE_OUT:-0}" = 1 ]; then
-  filter="${filter},fade=t=out:st=$(echo "$duration - 0.5" | bc -l):d=0.5"
+  filter="${filter},fade=t=out:st=$(awk -v d="$duration" 'BEGIN { print d - 0.5 }'):d=0.5"
 fi
 
 temporary="${output%.mp4}.part.mp4"

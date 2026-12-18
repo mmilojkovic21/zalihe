@@ -26,13 +26,14 @@ const PHONE_CSS = `.endcard{width:780px;height:1160px;padding:0 70px;text-align:
 .endcard .sub{margin-top:20px;font-size:28px}
 .endcard .cta{margin-top:56px;padding:22px 40px;font-size:32px}`
 
-export async function renderEndcard({ phone = false } = {}) {
-  const target = join(TMP, phone ? 'endcard-telefon.mp4' : 'endcard.mp4')
+/** `scale` renders the 1920x1080 card sharper, e.g. 4/3 for a 2560x1440 clip. */
+export async function renderEndcard({ phone = false, scale = 1 } = {}) {
+  const target = join(TMP, phone ? 'endcard-telefon.mp4' : scale === 1 ? 'endcard.mp4' : `endcard-${Math.round(1920 * scale)}.mp4`)
   if (existsSync(target)) return target
   mkdirSync(dirname(target), { recursive: true })
   const html = page(ENDCARD_HTML, ENDCARD_CSS + (phone ? PHONE_CSS : ''))
-  const browser = await chromium.launch()
-  const tab = await browser.newPage({ viewport: phone ? { width: 780, height: 1160 } : { width: 1920, height: 1080 } })
+  const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined })
+  const tab = await browser.newPage({ viewport: phone ? { width: 780, height: 1160 } : { width: 1920, height: 1080 }, deviceScaleFactor: scale })
   await tab.goto(writePage(phone ? 'endcard-telefon.html' : 'endcard.html', html))
   await tab.evaluate(() => document.fonts.ready)
   const still = target.replace('.mp4', '.png')

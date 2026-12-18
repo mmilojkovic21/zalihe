@@ -1,24 +1,24 @@
 {
-  "duration": 12.799674,
+  "duration": 13.533333,
   "chapters": [
     {
       "at": 0,
       "name": "Otvaranje izveštaja"
     },
     {
-      "at": 1.733333,
+      "at": 1.833333,
       "name": "Najprodavaniji"
     },
     {
-      "at": 4.0663409999999995,
+      "at": 4.666666,
       "name": "Roba koja stoji"
     },
     {
-      "at": 6.699674,
+      "at": 7.333333,
       "name": "Vrednost po kategoriji"
     },
     {
-      "at": 9.299674,
+      "at": 10.033332999999999,
       "name": "Završna kartica"
     }
   ],

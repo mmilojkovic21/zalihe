@@ -8,7 +8,7 @@ import { encodeArgs } from './render.js'
 const FPS = 30
 
 export async function openStage(url, { width, height }) {
-  const browser = await chromium.launch()
+  const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined })
   const tab = await browser.newPage({ viewport: { width, height } })
   await tab.goto(url, { waitUntil: 'networkidle' })
   await tab.evaluate(() => document.fonts.ready)

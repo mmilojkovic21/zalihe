@@ -61,7 +61,7 @@ export function writePage(name, html) {
 /** Renders the logo to a transparent PNG, for vertical_frame.py. */
 export async function renderLogoPng(target, width = 280) {
   mkdirSync(dirname(target), { recursive: true })
-  const browser = await chromium.launch()
+  const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined })
   const tab = await browser.newPage({ viewport: { width: 800, height: 200 }, deviceScaleFactor: 2 })
   await tab.goto(writePage('logo.html', page(`<div id="l" style="display:inline-block">${logo(56)}</div>`, 'html,body{background:transparent}')))
   await tab.evaluate(() => document.fonts.ready)

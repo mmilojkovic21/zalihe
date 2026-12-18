@@ -25,6 +25,12 @@ export const VERTICAL = { width: 1312, height: 810 }
  * is 780x1160 with sharp text (an emulated deviceScaleFactor would record at CSS size).
  */
 export const PHONE = { width: 390, height: 580, scale: 2 }
+/**
+ * The long 16:9 demo: the desktop layout in a 1440x810 window at 16/9, recorded at 2560x1440 (sharp on
+ * a 2K screen in full screen). The app's text is as large as in a 1440 px window, so it stays readable
+ * when the video is shown smaller on the landing page.
+ */
+export const DEMO = { width: 1440, height: 810, scale: 16 / 9 }
 const TYPE_DELAY = 60
 
 const cursorScript = `(${(() => {
@@ -73,9 +79,14 @@ export async function startRecording({ dir, path = '/', record = true, viewport 
   rmSync(output, { recursive: true, force: true })
   mkdirSync(output, { recursive: true })
 
-  const browser = await chromium.launch(phone ? { args: [`--force-device-scale-factor=${PHONE.scale}`] } : {})
+  // PW_CHANNEL=msedge uses the installed Edge when Playwright's Chromium isn't downloaded.
+  const channel = process.env.PW_CHANNEL || undefined
+  // Date fields are the browser's own <input type="date">: their format follows the browser's language.
+  const lang = '--lang=sr-Latn-RS'
+  const scale = viewport.scale ?? 1
+  const browser = await chromium.launch({ channel, args: [lang, ...(scale === 1 ? [] : [`--force-device-scale-factor=${scale}`])] })
   const storageState = await login(browser)
-  const recordSize = phone ? { width: PHONE.width * PHONE.scale, height: PHONE.height * PHONE.scale } : viewport
+  const recordSize = { width: Math.round(viewport.width * scale), height: Math.round(viewport.height * scale) }
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     locale: 'sr-Latn',
@@ -98,6 +109,8 @@ export async function startRecording({ dir, path = '/', record = true, viewport 
   const page = await context.newPage()
   const begun = Date.now()
   const marks = []
+  // Every caption with its time, for the transcript of 16:9 clips; the line breaks are only for the screen.
+  const captions = []
   let cursor = phone ? { x: 300, y: 420 } : { x: 600, y: 400 }
 
   const clock = () => (Date.now() - begun) / 1000
@@ -134,7 +147,10 @@ export async function startRecording({ dir, path = '/', record = true, viewport 
     },
     /** Starts a scene: render.js cuts the recording at these marks. */
     mark: (name) => marks.push({ name, at: clock() }),
-    caption: (text, centerX, bottom) => showCaption(page, text, centerX, bottom),
+    caption: (text, centerX, bottom) => {
+      captions.push({ at: clock(), text: text.replaceAll('\n', ' ') })
+      return showCaption(page, text, centerX, bottom)
+    },
     click: async (locator, { after = 750 } = {}) => {
       await hover(locator)
       await page.waitForTimeout(220)
@@ -179,11 +195,11 @@ export async function startRecording({ dir, path = '/', record = true, viewport 
       const duration = clock()
       await context.close()
       await browser.close()
-      if (!record) return { raw: null, duration, marks }
+      if (!record) return { raw: null, duration, marks, captions }
       const file = readdirSync(output).find((name) => name.endsWith('.webm'))
       const raw = join(output, 'snimak.webm')
       renameSync(join(output, file), raw)
-      const timeline = { raw, size: statSync(raw).size, duration, marks }
+      const timeline = { raw, size: statSync(raw).size, duration, marks, captions }
       writeFileSync(join(output, 'timeline.json'), JSON.stringify(timeline, null, 2))
       return timeline
     },
