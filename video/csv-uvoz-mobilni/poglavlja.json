@@ -1,0 +1,34 @@
+{
+  "duration": 14.933008,
+  "chapters": [
+    {
+      "at": 0,
+      "name": "Artikli"
+    },
+    {
+      "at": 1.933333,
+      "name": "Izbor fajla"
+    },
+    {
+      "at": 2.866666,
+      "name": "Kolone"
+    },
+    {
+      "at": 3.999999,
+      "name": "Provera"
+    },
+    {
+      "at": 6.033007,
+      "name": "Potvrda"
+    },
+    {
+      "at": 8.399674,
+      "name": "Novi artikli"
+    },
+    {
+      "at": 11.433007,
+      "name": "Završna kartica"
+    }
+  ],
+  "endcard": 3.5
+}

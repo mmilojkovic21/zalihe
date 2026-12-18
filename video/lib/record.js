@@ -26,6 +26,12 @@ export const VERTICAL = { width: 1312, height: 810 }
  */
 export const PHONE = { width: 390, height: 580, scale: 2 }
 /**
+ * PHONE as a real phone: Chrome's mobile emulation (isMobile, hasTouch) at 3x, recorded at 1170x1740 and
+ * scaled into the same 780x1160 screen. Mobile emulation resets the forced scale to 1, so the context
+ * also gets deviceScaleFactor; together they record sharp.
+ */
+export const MOBILE = { ...PHONE, scale: 3, mobile: true }
+/**
  * The long 16:9 demo: the desktop layout in a 1440x810 window at 16/9, recorded at 2560x1440 (sharp on
  * a 2K screen in full screen). The app's text is as large as in a 1440 px window, so it stays readable
  * when the video is shown smaller on the landing page.
@@ -74,7 +80,7 @@ async function login(browser) {
 
 /** Opens the app logged in as Ana, on the dark theme, and starts recording once the page has settled. */
 export async function startRecording({ dir, path = '/', record = true, viewport = VERTICAL }) {
-  const phone = viewport === PHONE
+  const phone = viewport === PHONE || viewport.mobile === true
   const output = resolve(dir)
   rmSync(output, { recursive: true, force: true })
   mkdirSync(output, { recursive: true })
@@ -92,6 +98,7 @@ export async function startRecording({ dir, path = '/', record = true, viewport 
     locale: 'sr-Latn',
     colorScheme: 'dark',
     storageState,
+    ...(viewport.mobile && { isMobile: true, hasTouch: true, deviceScaleFactor: scale }),
     ...(record && { recordVideo: { dir: output, size: recordSize } }),
   })
   // Clips show the shop's public address, not the local test shop (noted in each clip's NAPOMENE.md).
