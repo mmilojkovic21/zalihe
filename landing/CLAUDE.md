@@ -134,7 +134,7 @@ Otvaraju se preko `<details>`, bez JavaScripta.
 - **Mogu li da izvezem podatke u Excel?** Možeš, kad god hoćeš: Izveštaji → „Izvezi u Excel”, artikli sa stanjem ili kretanja za period. Podaci su tvoji i nosiš ih ako odustaneš. (Izvoz mogu admin i menadžer; proveriti u `ExportsController` pre izmene.)
 - **Šta ako Lagerko privremeno ne radi?** Prodavnica nastavlja da radi, jer WooCommerce sam smanjuje stanje. Lagerko posle preuzme ono što je propustio.
 - **Da li radi na telefonu?** Radi u browseru na računaru i telefonu. Posebna mobilna aplikacija još ne postoji.
-- **Možeš li da mi pomogneš oko povezivanja?** Mogu. Ako želiš, povezaću ti prodavnicu ja, za 15 minuta. Uz email i Viber.
+- **Možeš li da mi pomogneš oko povezivanja?** Mogu. Ako želiš, povezaću ti prodavnicu ja, za 15 minuta. Uz email i WhatsApp.
 
 ### 9. Završni poziv
 
@@ -144,7 +144,7 @@ Dugme: Napravi besplatan nalog
 
 ### 10. Podnožje
 
-Logo, ko pravi Lagerko („Lagerko pravi Miljan Milojković, Niš”), kontakt email kao `mailto` link, Viber broj, Kontakt (`mailto`), Politika privatnosti, Uslovi korišćenja, Prijava i godina. Kontakt je pravi, nikad izmišljen. PIB se ne navodi.
+Logo, ko pravi Lagerko („Lagerko pravi Miljan Milojković, Niš”), kontakt email kao `mailto` link, WhatsApp broj kao `https://wa.me/38163408045` link, Kontakt (`mailto`), Politika privatnosti, Uslovi korišćenja, Prijava i godina. Kontakt je pravi, nikad izmišljen. PIB se ne navodi.
 
 ## Činjenice
 
