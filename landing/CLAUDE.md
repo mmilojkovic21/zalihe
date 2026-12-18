@@ -23,10 +23,11 @@ Ovaj folder sadrži javnu stranu za `lagerko.com`. To je jedna statička strana,
 landing/
   index.html
   styles.css
-  script.js            prekidač teme, animacija u heroju i Excel scena
+  script.js            prekidač teme, animacija u heroju, Excel scena i plejer snimka
   assets/
     fonts/             IBM Plex Sans i Mono, woff2, samo latinica i latin-ext
     images/            pravi snimci ekrana, webp
+    video/             snimak „Kako radi”, poster (webp) i poglavlja (WebVTT)
     favicon.svg
     og.png             1200 × 630
   robots.txt
@@ -93,11 +94,19 @@ Tri kratka bloka:
 2. **Upiši šta se dešava van sajta.** Prijem robe, popis i prodaja preko Instagrama, telefona ili u lokalu.
 3. **Gledaj jedan broj.** Porudžbine skidaju robu sa stanja, a novo stanje ide nazad u prodavnicu.
 
+Ispod koraka je snimak „Kako radi” (oko 2 min, 16:9, bez zvuka, natpisi su u slici): uvoz iz Excela, povezivanje prodavnice, porudžbina sa sajta, ručna porudžbina, minimum, prijem, izveštaji i izvoz u Excel, istorija i zaposleni. Pušta se tek na klik na dugme preko postera („Pogledaj kako radi · 2:02”), bez automatskog puštanja i ponavljanja, sa `preload="none"`. Traka ispod snimka je podeljena na poglavlja, a pored su „Poglavlja” i „Tekst snimka”: tekst prati snimak, a klik na poglavlje, red teksta ili traku premotava. Bez JavaScripta to je `<video controls>` sa `<track kind="chapters">`, a obe liste su linkovi na snimak u tom trenutku (`demo.mp4#t=…`). Titlovi nisu poseban `<track>`, jer bi duplirali natpise iz slike.
+
 ### 5. Šta dobijaš
 
 Ispod naslova jedna rečenica prednosti u odnosu na dodatke za WooCommerce i velike programe, bez imena konkurenata: „Lagerko nije još jedan dodatak za WooCommerce: vodi i prodaju preko Instagrama, telefona i u lokalu, na srpskom je, a zaposleni rade u njemu bez ulaska u wp-admin.”
 
-Mreža sa šest stavki, svaka sa linijskom ikonom, naslovom i jednom rečenicom. Uz bar dve stavke ide pravi snimak ekrana.
+Šest stavki, svaka sa linijskom ikonom, naslovom i jednom rečenicom. Uz bar dve stavke ide pravi snimak ekrana:
+
+- „Istorija svake promene” je opis velikog snimka strane artikla na računaru, preko cele širine iznad mreže. Pokazuje da je Lagerko pravi alat za računarom.
+- „Prodaja van sajta” ima snimak ručne porudžbine na telefonu i u mreži zauzima dva reda. Telefon se pokazuje samo tamo gde je on poenta.
+- Ostale četiri imaju mali prikaz u HTML-u.
+
+Oba snimka imaju traku sa natpisom gde se koriste („na računaru”, „telefon, u browseru”), da se ne pročitaju kao posebna mobilna aplikacija.
 
 - **Prodaja van sajta.** Ručna porudžbina skida robu sa stanja, pa sajt ne prodaje ono što je otišlo preko Instagrama.
 - **Prijem robe.** Dobavljač, broj fakture i stavke na jednom mestu, sa nabavnom cenom ako je želiš.
@@ -238,6 +247,22 @@ Snimci ekrana su pravi, iz aplikacije sa demo podacima prodavnice Nit, bez ličn
 
 Prioritet: stanje artikala, detalj artikla sa grafikom i istorijom, prodaja na telefonu, izveštaji.
 
+Snimci se prave tačno u širini u kojoj se prikazuju na računaru (strana artikla 1178 × 963 px, telefon 378 × 360 px), pa se tamo prikazuju piksel za piksel, bez skaliranja. Svaki postoji u 1x i 2x (`srcset`), oba snimljena u browseru, i kao webp bez gubitka: smanjena 2x slika i webp sa gubitkom mute sitan tekst. U HTML-u je tamna verzija (tema bez JavaScripta), a `script.js` za svetlu temu menja adrese prema `data-shot`, pa se skida samo jedna slika. Prave se ponovo, posle izmene ekrana, iz pokrenute aplikacije (API i Vite):
+
+```bash
+node video/landing/ekrani.js     # napravi demo prodavnicu Nit i snimi PNG u video/landing/ekrani/ (PW_CHANNEL=msedge za instalirani Edge)
+bash video/landing/webp.sh       # pretvori ih u landing/assets/images/*.webp
+```
+
+### Snimak „Kako radi”
+
+Pravi se iz pokrenute aplikacije i test prodavnice (vidi `video/demo/NAPOMENE.md`), pa se prenosi na stranu. Druga komanda kopira snimak, poglavlja i poster u `assets/video/` i upisuje poglavlja i tekst u `index.html` između oznaka `<!-- demo:poglavlja -->` i `<!-- demo:tekst -->`:
+
+```bash
+PW_CHANNEL=msedge node video/demo/snimi.js
+node video/landing/video.js
+```
+
 ## SEO i kvalitet
 
 - Jedan `h1`, smislena hijerarhija naslova i semantički `<header>`, `<main>`, `<section>`, `<footer>`.
@@ -269,4 +294,4 @@ Ovo odlučuje vlasnik projekta. Dok ne odluči, važi navedeno podrazumevano pon
 | Objava iznosa planova | Bez iznosa, samo tekst o beti |
 | Analitika | Bez analitike |
 | Engleska verzija | Samo `sr-Latn` |
-| Kratak video proizvoda | Bez videa, dok ne bude snimljen |
+| Kratak video proizvoda | Odlučeno: snimak „Kako radi” od oko 2 min u sekciji „Kako radi”, pušta se na klik |

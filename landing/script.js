@@ -7,11 +7,26 @@
   function labelToggle() {
     toggle.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Uključi tamnu temu' : 'Uključi svetlu temu');
   }
+  /* Screenshots: the HTML holds the dark ones (the theme without JavaScript), at 1x and 2x. For the light theme
+     the addresses are swapped, so only one image per card is downloaded (hidden lazy images may still be fetched). */
+  var shots = document.querySelectorAll('img[data-shot]');
+  function showShots() {
+    var theme = root.dataset.theme === 'light' ? 'light' : 'dark';
+    shots.forEach(function (img) {
+      var base = 'assets/images/' + img.dataset.shot + '-' + theme;
+      var srcset = base + '-1x.webp 1x, ' + base + '-2x.webp 2x';
+      if (img.getAttribute('srcset') === srcset) return;
+      img.setAttribute('srcset', srcset);
+      img.setAttribute('src', base + '-1x.webp');
+    });
+  }
   labelToggle();
+  showShots();
   toggle.addEventListener('click', function () {
     var next = root.dataset.theme === 'light' ? 'dark' : 'light';
     root.dataset.theme = next;
     labelToggle();
+    showShots();
     try { localStorage.setItem('lagerko-theme', next); } catch (e) {}
   });
 
@@ -189,4 +204,168 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   onScroll();
+})();
+
+/* Video "Kako radi". Without JavaScript it is a <video controls> with the chapters and the transcript as
+   links to the video file at that moment. Here: a play button on the poster, a bar split into chapters,
+   and the side lists, which seek and follow the video. Nothing loads before the click (preload="none"). */
+(function () {
+  var tour = document.querySelector('[data-tour]');
+  if (!tour) return;
+  var video = tour.querySelector('video');
+  var play = tour.querySelector('.tour-play');
+  var controls = tour.querySelector('.tour-controls');
+  var toggle = tour.querySelector('.tour-toggle');
+  var seek = tour.querySelector('.tour-seek');
+  var segments = tour.querySelector('.tour-segments');
+  var tip = tour.querySelector('.tour-tip');
+  var time = tour.querySelector('.tour-time');
+  var main = tour.querySelector('.tour-main');
+  var tabs = tour.querySelector('.tour-tabs');
+  var duration = parseFloat(tour.dataset.duration) || 0;
+
+  function read(list) {
+    return Array.prototype.map.call(tour.querySelectorAll(list + ' a[data-at]'), function (link) {
+      return { at: parseFloat(link.dataset.at), link: link, name: link.lastElementChild.textContent };
+    });
+  }
+  var chapters = read('#tour-chapters');
+  var lines = read('#tour-text');
+
+  function clock(s) {
+    s = Math.max(0, Math.floor(s));
+    return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  function indexAt(list, t) {
+    var found = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].at <= t + 0.05) found = i;
+    return found;
+  }
+
+  video.removeAttribute('controls');
+  play.hidden = false;
+  controls.hidden = false;
+  tabs.hidden = false;
+  seek.max = duration;
+
+  // One segment per chapter, as wide as the chapter is long (the end card belongs to the last one).
+  var bars = chapters.map(function (chapter, i) {
+    var end = i + 1 < chapters.length ? chapters[i + 1].at : duration;
+    var segment = document.createElement('i');
+    segment.style.flex = String(Math.max(0.5, end - chapter.at));
+    var fill = document.createElement('b');
+    segment.appendChild(fill);
+    segments.appendChild(segment);
+    return { start: chapter.at, end: end, fill: fill };
+  });
+
+  var active = { chapters: -1, lines: -1 };
+  function mark(name, list, i) {
+    if (active[name] === i) return;
+    if (active[name] >= 0) list[active[name]].link.removeAttribute('aria-current');
+    active[name] = i;
+    if (i < 0) return;
+    var link = list[i].link;
+    link.setAttribute('aria-current', 'true');
+    // Keeps the current line in view inside its list, without moving the page.
+    var box = link.closest('.tour-list');
+    if (box.offsetParent && (link.offsetTop < box.scrollTop || link.offsetTop + link.offsetHeight > box.scrollTop + box.clientHeight)) {
+      box.scrollTo({ top: link.offsetTop - box.clientHeight / 3, behavior: 'smooth' });
+    }
+  }
+
+  function update() {
+    var t = video.currentTime;
+    bars.forEach(function (bar) {
+      bar.fill.style.width = Math.max(0, Math.min(1, (t - bar.start) / (bar.end - bar.start))) * 100 + '%';
+    });
+    seek.value = t;
+    var c = indexAt(chapters, t);
+    seek.setAttribute('aria-valuetext', clock(t) + (c >= 0 ? ', ' + chapters[c].name : ''));
+    time.textContent = clock(t) + ' / ' + clock(duration);
+    mark('chapters', chapters, c);
+    mark('lines', lines, indexAt(lines, t));
+  }
+
+  function start() {
+    play.hidden = true;
+    var promise = video.play();
+    if (promise) promise.catch(function () {});
+  }
+  function jump(t) {
+    video.currentTime = t;
+    update();
+    start();
+  }
+
+  play.addEventListener('click', function () {
+    start();
+    toggle.focus();
+  });
+  video.addEventListener('click', function () {
+    if (video.paused) start();
+    else video.pause();
+  });
+  toggle.addEventListener('click', function () {
+    if (video.paused) start();
+    else video.pause();
+  });
+  video.addEventListener('play', function () {
+    tour.classList.add('playing');
+    toggle.setAttribute('aria-label', 'Pauziraj');
+  });
+  video.addEventListener('pause', function () {
+    tour.classList.remove('playing');
+    toggle.setAttribute('aria-label', 'Pusti');
+  });
+  video.addEventListener('timeupdate', update);
+  video.addEventListener('seeked', update);
+  video.addEventListener('loadedmetadata', function () {
+    if (video.duration) seek.max = video.duration;
+  });
+
+  seek.addEventListener('input', function () {
+    video.currentTime = parseFloat(seek.value);
+    play.hidden = true;
+    update();
+  });
+  seek.addEventListener('pointermove', function (e) {
+    var box = seek.getBoundingClientRect();
+    var t = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) * duration;
+    var c = indexAt(chapters, t);
+    tip.textContent = clock(t) + (c >= 0 ? ' · ' + chapters[c].name : '');
+    tip.style.left = Math.max(60, Math.min(box.width - 60, e.clientX - box.left)) + 'px';
+  });
+
+  chapters.concat(lines).forEach(function (item) {
+    item.link.addEventListener('click', function (e) {
+      e.preventDefault();
+      jump(item.at);
+    });
+  });
+
+  tabs.addEventListener('click', function (e) {
+    var button = e.target.closest('button');
+    if (!button) return;
+    Array.prototype.forEach.call(tabs.querySelectorAll('button'), function (other) {
+      var on = other === button;
+      other.setAttribute('aria-pressed', String(on));
+      document.getElementById(other.getAttribute('aria-controls')).hidden = !on;
+    });
+    // The newly shown list scrolls to where the video is.
+    var name = button.getAttribute('aria-controls') === 'tour-text' ? 'lines' : 'chapters';
+    var i = active[name];
+    active[name] = -1;
+    mark(name, name === 'lines' ? lines : chapters, i);
+  });
+  document.getElementById('tour-text').hidden = true;
+
+  var full = tour.querySelector('.tour-full');
+  if (!main.requestFullscreen) full.hidden = true;
+  full.addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else main.requestFullscreen();
+  });
+
+  update();
 })();

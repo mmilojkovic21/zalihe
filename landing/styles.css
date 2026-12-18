@@ -269,10 +269,23 @@ h3 { font-size: 18px; font-weight: 600; line-height: 1.3; }
 @keyframes tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
 
-.feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+/* 20 px gaps: at 1180 px the three cards are 380 px each and start on whole pixels, so the screenshot stays sharp. */
+.feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .feat { padding: 20px; display: grid; gap: 8px; grid-template-rows: auto auto 1fr auto; }
 .feat > p { color: var(--text-2); font-size: 15px; }
 .feat-ic { width: 20px; height: 20px; margin-bottom: 4px; color: var(--accent-text); }
+/* Screenshots are taken exactly as wide as they are shown on a computer (1178 and 378 px) and shown at their own
+   size there, because scaling them even slightly blurs small text on a 1x screen. */
+.showcase { display: grid; gap: 16px; margin: 0 0 32px; }
+.showcase-frame { overflow: hidden; }
+.showcase-frame img { display: block; width: 100%; height: auto; }
+.showcase-cap { display: flex; gap: 12px; align-items: flex-start; }
+.showcase-cap .feat-ic { flex: none; margin: 2px 0 0; }
+.showcase-cap p { color: var(--text-2); font-size: 15px; }
+.feat-tall { grid-row: span 2; }
+.shot { margin: 12px -20px -20px; border-top: 1px solid var(--line); border-radius: 0 0 5px 5px; overflow: hidden; container-type: inline-size; }
+.shot img { display: block; width: 100%; height: auto; }
+@container (min-width: 374px) { .shot img { width: 378px; max-width: none; } }
 .mini { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
 .mini > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 13px; color: var(--text-2); }
 .mini b { font-size: 13px; white-space: nowrap; }
@@ -298,6 +311,69 @@ details p { padding-bottom: 16px; color: var(--text-2); }
 .foot-who { margin: 0; font-size: 14px; color: var(--muted); }
 
 /* Narrow screens */
+/* Video "Kako radi": native <video controls> without JavaScript; script.js adds the poster button,
+   the chapter bar and the chapters and transcript beside it, both of which seek. */
+.tour { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; margin-top: 40px; }
+.tour-main { overflow: hidden; display: flex; flex-direction: column; }
+.tour-stage { position: relative; }
+.tour-stage video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--surface-2); }
+.tour-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px;
+  min-height: 56px; padding: 0 24px 0 20px; border: 0; border-radius: 4px; background: var(--accent); color: var(--on-accent);
+  font: 600 17px var(--sans); white-space: nowrap; cursor: pointer; }
+.tour-play:hover { background: var(--accent-hover); }
+.tour-play svg { width: 20px; height: 20px; fill: currentColor; }
+.tour-play .tour-length { font: 400 15px var(--mono); }
+.tour-controls { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); }
+.tour-controls button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 4px;
+  background: none; color: var(--text); cursor: pointer; }
+.tour-controls button:hover { background: var(--surface-2); }
+.tour-controls svg { width: 20px; height: 20px; fill: currentColor; }
+.tour-full svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tour-toggle .i-pause, .playing .tour-toggle .i-play { display: none; }
+.playing .tour-toggle .i-pause { display: block; }
+.tour-time { flex: none; font: 400 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* The chapters are segments of the bar, as on YouTube; the range input on top seeks with pointer and keyboard. */
+.tour-track { position: relative; flex: 1; min-width: 0; height: 40px; }
+.tour-segments { position: absolute; inset: 17px 0; display: flex; gap: 3px; }
+.tour-segments i { position: relative; height: 6px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
+.tour-segments b { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); }
+.tour-seek { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tour-track:has(.tour-seek:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 2px; }
+.tour-tip { position: absolute; bottom: 38px; transform: translateX(-50%); padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface); font: 400 12px var(--mono); color: var(--text); white-space: nowrap; pointer-events: none; opacity: 0; }
+.tour-track:hover .tour-tip { opacity: 1; }
+.tour-main:fullscreen { display: flex; justify-content: center; border: 0; border-radius: 0; }
+.tour-main:fullscreen .bar { display: none; }
+.tour-main:fullscreen video { max-height: calc(100vh - 57px); object-fit: contain; }
+/* The side panel takes the height of the video, not its own: the lists scroll inside it. */
+.tour-side { display: flex; flex-direction: column; height: 0; min-height: 100%; overflow: hidden; }
+.tour-tabs { display: flex; border-bottom: 1px solid var(--line); }
+.tour-tabs button { flex: 1; min-height: 44px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted);
+  font: 500 14px var(--sans); cursor: pointer; }
+.tour-tabs button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tour-list { flex: 1; min-height: 0; overflow-y: auto; position: relative; padding: 12px 8px; overscroll-behavior: contain; }
+.tour-list + .tour-list { border-top: 1px solid var(--line); }
+.tour-list h3 { padding: 0 8px 8px; }
+.tour-tabs:not([hidden]) ~ .tour-list h3 { display: none; }
+.tour-tabs:not([hidden]) ~ .tour-list + .tour-list { border-top: 0; }
+.tour-list ol { list-style: none; }
+.tour-list a { display: grid; grid-template-columns: 40px 1fr; gap: 8px; padding: 8px; border-radius: 4px; color: var(--text-2);
+  font-size: 14px; line-height: 1.4; text-decoration: none; }
+.tour-list a:hover { background: var(--surface-2); color: var(--text); }
+.tour-list a[aria-current="true"] { background: var(--selected); color: var(--text); }
+.tour-list .t { font: 400 12px/1.65 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+#tour-chapters a { font-weight: 500; }
+@media (max-width: 860px) {
+  .tour { grid-template-columns: minmax(0, 1fr); }
+  .tour-side { height: 340px; min-height: 0; }
+}
+@media (max-width: 640px) {
+  .tour { margin-top: 32px; }
+  .tour-play { min-height: 48px; padding: 0 18px 0 14px; font-size: 15px; gap: 10px; }
+  .tour-controls { gap: 4px; padding: 4px 6px; }
+  .tour-time { display: none; }
+}
+
 @media (max-width: 1100px) {
   /* The app's sidebar sits on top of the sheet here, and opens downward instead of sideways */
   .win, .win.app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr auto; transition: grid-template-rows .4s ease; }
@@ -332,10 +408,14 @@ details p { padding-bottom: 16px; color: var(--text-2); }
   .strip { grid-template-columns: minmax(0, 1fr); }
   .strip > * { border-right: 0; border-bottom: 1px solid var(--line); padding: 20px; }
   .strip > :last-child { border-bottom: 0; }
-  .feats, .faq { grid-template-columns: minmax(0, 1fr); }
+  .faq { grid-template-columns: minmax(0, 1fr); }
+  /* Two columns keep the phone screenshot near its real size; one column only on phones. */
+  .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .price { grid-template-columns: minmax(0, 1fr); padding: 20px; }
 }
 @media (max-width: 640px) {
+  .feats { grid-template-columns: minmax(0, 1fr); }
+  .feat-tall { grid-row: auto; }
   :root { --gutter: 16px; }
   body { font-size: 16px; }
   .btn { min-height: 44px; padding: 0 12px; font-size: 14px; }

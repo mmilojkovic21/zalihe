@@ -225,6 +225,88 @@
           </svg>
           <span class="n">3</span><h3>Gledaj jedan broj.</h3><p>Porudžbine skidaju robu sa stanja, a novo stanje ide nazad u prodavnicu.</p></li>
       </ol>
+      <div class="tour" data-tour data-duration="122.57">
+        <div class="panel tour-main">
+          <div class="bar"><span>Kako radi · <span class="tour-length">2:02</span></span><span>demo podaci · bez zvuka</span></div>
+          <div class="tour-stage">
+            <video controls preload="none" playsinline width="1920" height="1080" poster="assets/video/demo-poster.webp" aria-label="Kako radi Lagerko: snimak aplikacije sa demo podacima, bez zvuka, sa natpisima u slici">
+              <source src="assets/video/demo.mp4" type="video/mp4">
+              <track kind="chapters" src="assets/video/demo-poglavlja.vtt" srclang="sr-Latn" label="Poglavlja" default>
+              <a href="assets/video/demo.mp4">Preuzmi snimak (MP4)</a>
+            </video>
+            <button class="tour-play" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13 -8z"/></svg>
+              <span>Pogledaj kako radi</span><span class="tour-length">2:02</span>
+            </button>
+          </div>
+          <div class="tour-controls" hidden>
+            <button class="tour-toggle" type="button" aria-label="Pusti">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13 -8z"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14h-4zM14 5h4v14h-4z"/></svg>
+            </button>
+            <div class="tour-track">
+              <div class="tour-segments" aria-hidden="true"></div>
+              <input class="tour-seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Premotaj snimak">
+              <span class="tour-tip" aria-hidden="true"></span>
+            </div>
+            <span class="tour-time" aria-hidden="true">0:00</span>
+            <button class="tour-full" type="button" aria-label="Ceo ekran">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v-5h5M20 9v-5h-5M4 15v5h5M20 15v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="panel tour-side">
+          <div class="tour-tabs" hidden>
+            <button type="button" aria-pressed="true" aria-controls="tour-chapters">Poglavlja</button>
+            <button type="button" aria-pressed="false" aria-controls="tour-text">Tekst snimka</button>
+          </div>
+          <div class="tour-list" id="tour-chapters">
+            <h3 class="eyebrow">Poglavlja</h3>
+            <ol>
+              <!-- demo:poglavlja -->
+              <li><a href="assets/video/demo.mp4#t=0" data-at="0"><span class="t">0:00</span><span>Početna</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=3.47" data-at="3.47"><span class="t">0:03</span><span>Uvoz iz Excela</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=15.13" data-at="15.13"><span class="t">0:15</span><span>Povezivanje prodavnice</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=23.43" data-at="23.43"><span class="t">0:23</span><span>Porudžbina sa sajta</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=32.6" data-at="32.6"><span class="t">0:32</span><span>Ručna porudžbina</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=52.97" data-at="52.97"><span class="t">0:52</span><span>Minimum</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=60.87" data-at="60.87"><span class="t">1:00</span><span>Prijem robe</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=81.07" data-at="81.07"><span class="t">1:21</span><span>Izveštaji i Excel</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=94" data-at="94"><span class="t">1:34</span><span>Istorija artikla</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=108.2" data-at="108.2"><span class="t">1:48</span><span>Zaposleni i uloge</span></a></li>
+              <!-- /demo:poglavlja -->
+            </ol>
+          </div>
+          <div class="tour-list" id="tour-text">
+            <h3 class="eyebrow">Tekst snimka</h3>
+            <ol>
+              <!-- demo:tekst -->
+              <li><a href="assets/video/demo.mp4#t=0" data-at="0"><span class="t">0:00</span><span>Lagerko vodi stanje robe za sajt, Instagram, telefon i lokal.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=5.49" data-at="5.49"><span class="t">0:05</span><span>Već imaš artikle u Excelu? Ne kucaš ih ponovo.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=8.96" data-at="8.96"><span class="t">0:08</span><span>Lagerko prepozna kolone: šifru, naziv, stanje i minimum.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=13.31" data-at="13.31"><span class="t">0:13</span><span>Uvezeno: 15 artikala sa stanjem i minimumom.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=17.3" data-at="17.3"><span class="t">0:17</span><span>WooCommerce prodavnicu povežeš jednim klikom, bez kopiranja ključeva.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=19.72" data-at="19.72"><span class="t">0:19</span><span>Proizvodi se povežu po šifri, a stanje se šalje na sajt.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=23.44" data-at="23.44"><span class="t">0:23</span><span>Na sajtu kupac bira veličinu M.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=26.23" data-at="26.23"><span class="t">0:26</span><span>Na stanju je 8 majica. Kupac naruči dve.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=28.67" data-at="28.67"><span class="t">0:28</span><span>Porudžbina sa sajta stiže sama i skida stanje: sada je 6.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=32.6" data-at="32.6"><span class="t">0:32</span><span>Neko kupi 4 majice preko Instagrama? Upišeš ručnu porudžbinu.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=46.37" data-at="46.37"><span class="t">0:46</span><span>Upisano. Ostale su 2 majice, a sajt dobija novo stanje.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=49" data-at="49"><span class="t">0:49</span><span>Na sajtu je sada 2 na zalihama, bez ulaska u wp-admin.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=52.97" data-at="52.97"><span class="t">0:52</span><span>Šta je pri kraju? Jedan klik i vidiš šta treba naručiti.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=58.21" data-at="58.21"><span class="t">0:58</span><span>Svako jutro stiže i email sa spiskom za naručivanje.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=62.22" data-at="62.22"><span class="t">1:02</span><span>Stigne roba? Prijem upišeš jednom, sa fakture.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=78.46" data-at="78.46"><span class="t">1:18</span><span>Proknjiženo: +24 komada, i sajt opet ima stanje.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=83.22" data-at="83.22"><span class="t">1:23</span><span>Izveštaji: šta se prodaje, a šta stoji na polici.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=87.72" data-at="87.72"><span class="t">1:27</span><span>Treba ti tabela za knjigovođu? Izvezeš je u Excel.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=102.36" data-at="102.36"><span class="t">1:42</span><span>Svaka promena ostaje zapisana: ko, kada i zašto.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=111.74" data-at="111.74"><span class="t">1:51</span><span>Zaposleni rade u Lagerku, bez pristupa wp-adminu.</span></a></li>
+              <li><a href="assets/video/demo.mp4#t=115.66" data-at="115.66"><span class="t">1:55</span><span>Pozoveš ih emailom, a nabavne cene vidi samo ko sme.</span></a></li>
+              <!-- /demo:tekst -->
+            </ol>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -235,13 +317,28 @@
         <h2>Sve što se dešava sa robom, na jednom mestu.</h2>
         <p>Lagerko nije još jedan dodatak za WooCommerce: vodi i prodaju preko Instagrama, telefona i u lokalu, na srpskom je, a zaposleni rade u njemu bez ulaska u wp-admin.</p>
       </div>
+      <figure class="showcase">
+        <div class="panel showcase-frame">
+          <div class="bar"><span>Detalj artikla · na računaru</span><span>demo podaci</span></div>
+          <img src="assets/images/artikal-dark-1x.webp" srcset="assets/images/artikal-dark-1x.webp 1x, assets/images/artikal-dark-2x.webp 2x" data-shot="artikal" alt="Strana artikla Majica Basic, bela – M na računaru: stanje 28 kom, minimum 5, prodato 25 za 30 dana, grafik stanja i istorija sa izmenom nabavne cene (Marko), prijemom +24 i ručnom prodajom −4 (Ana)." width="1178" height="963" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="showcase-cap">
+          <svg class="ic feat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l0 4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg>
+          <div>
+            <h3>Istorija svake promene</h3>
+            <p>Za svaki artikal znaš ko je, kada i zašto promenio stanje.</p>
+          </div>
+        </figcaption>
+      </figure>
       <div class="feats">
-        <article class="panel feat">
+        <article class="panel feat feat-tall">
           <svg class="ic feat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152a3 3 0 0 1 -2.966 2.544h-6.852a3 3 0 0 1 -2.965 -2.544l-1.255 -8.152a2 2 0 0 1 1.977 -2.304"/><path d="M9 11v-5a3 3 0 0 1 6 0v5"/></svg>
           <h3>Prodaja van sajta</h3>
           <p>Ručna porudžbina skida robu sa stanja, pa sajt ne prodaje ono što je otišlo preko Instagrama.</p>
-          <!-- TODO: snimak ručne porudžbine na telefonu, demo podaci prodavnice Nit -->
-          <div class="mini"><div><span>Instagram · R-0007</span><b>−2</b></div><div><span>Lokal · R-0008</span><b>−3</b></div></div>
+          <figure class="shot">
+            <div class="bar"><span>Ručna porudžbina · telefon, u browseru</span></div>
+            <img src="assets/images/porudzbina-dark-1x.webp" srcset="assets/images/porudzbina-dark-1x.webp 1x, assets/images/porudzbina-dark-2x.webp 2x" data-shot="porudzbina" alt="Nova ručna porudžbina na telefonu: Majica Basic, bela – M, 4 kom, referenca IG 154." width="378" height="360" loading="lazy" decoding="async">
+          </figure>
         </article>
         <article class="panel feat">
           <svg class="ic feat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M5 17h-2v-4m-1 -8h11v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5"/><path d="M3 9l4 0"/></svg>
@@ -259,14 +356,7 @@
           <svg class="ic feat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/></svg>
           <h3>Izveštaji za naručivanje</h3>
           <p>Najprodavaniji artikli i roba koja stoji, zajedno sa vrednošću zaliha.</p>
-          <!-- TODO: snimak izveštaja, demo podaci prodavnice Nit -->
           <div class="mini"><div><span>Majica · M · plava</span><b>64</b></div><div class="meter"><i style="--w:100%"></i></div><div><span>Duks · L · crni</span><b>41</b></div><div class="meter"><i style="--w:64%"></i></div></div>
-        </article>
-        <article class="panel feat">
-          <svg class="ic feat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8l0 4l2 2"/><path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/></svg>
-          <h3>Istorija svake promene</h3>
-          <p>Za svaki artikal znaš ko je, kada i zašto promenio stanje.</p>
-          <div class="mini"><div><span>Danas 10:42 · Sajt #1042</span><b>−2</b></div><div><span>Juče 16:05 · Ana, popis</span><b>−1</b></div></div>
         </article>
         <article class="panel feat">
           <svg class="ic feat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></svg>
