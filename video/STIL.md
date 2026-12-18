@@ -35,9 +35,10 @@ Važe za sve klipove u `video/`. Alati su u `video/lib/`, a uputstvo za njih je 
 
 ## Klip sa telefona (mobilni prikaz aplikacije)
 
-Za radnje koje se rade sa telefona: Porudžbina sa Instagrama, Prijem robe i Istorija. Izveštaji i CSV uvoz ostaju u prikazu sa računara (tabele i uvoz iz Excela se rade za računarom).
+Za radnje koje se rade sa telefona: Porudžbina sa Instagrama, Prijem robe i Istorija. Izveštaji ostaju u prikazu sa računara. CSV uvoz ima oba: `csv-uvoz` sa računara i `csv-uvoz-mobilni` sa telefona.
 
 - Snima se mobilni prikaz u prozoru 390x580 (`PHONE` u `lib/record.js`), sa Chrome-om pokrenutim na 2x, pa je snimak 780x1160 i oštar.
+- `MOBILE` u `lib/record.js` je isti prozor sa emulacijom telefona (isMobile, hasTouch) na 3x: snimak je 1170x1740 i smanjuje se na isti ekran 780x1160. Emulacija sama vraća razmeru na 1, pa se uz `--force-device-scale-factor` zadaje i `deviceScaleFactor`, inače je snimak mutan. Koristi ga `csv-uvoz-mobilni`.
 - Umesto strelice se vidi trag dodira (krug).
 - Okvir 1080x1920: logo x=80, y=110, širina 220px; naslov SemiBold 64px na y=190 (`#E4E7DC`) i y=268 (akcenat); ekran telefona 780x1160 na x=150, y=400, zaobljen 40px, sa ivicom `#2C3125`; poruka SemiBold 48px na y=1610 i y=1672; sitno Medium 32px `#9BA18F` na y=1770.
 - Natpis je isti kao u ostalim klipovima, ali 15 CSS px (30px u snimku), iznad donje navigacije. Duže rečenice se ručno dele u dva reda.
